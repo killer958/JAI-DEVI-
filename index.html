@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jai Devi Handloom">
-<title>Jai Devi Handloom - Stock & FY Ledger Pro</title>
+<title>Jai Devi Handloom v4.2 - Stock & FY Ledger Pro</title>
 <script>
 (function(){
   try {
@@ -636,6 +636,60 @@
   }
   .toast.show { display: flex; }
   .empty { text-align: center; padding: 26px 12px; color: var(--muted); font-size: 13px; }
+
+  .badge.dump { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .badge.mvp { background: #ecfeff; color: #0e7490; border-color: #a5f3fc; }
+  .badge.dim { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+  .mvp-row {
+    background: #ecfeff;
+    border: 1px solid #a5f3fc;
+    border-left: 4px solid #0891b2;
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sug-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .sug-card.add { border-left: 4px solid var(--success); }
+  .sug-card.remove { border-left: 4px solid var(--danger); }
+  .fy-recap-banner {
+    background: linear-gradient(135deg, #1e3a8a 0%, #6d28d9 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .fy-recap-banner.show { display: flex; }
+  .detail-kv {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .detail-kv div {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .detail-kv small { display: block; color: var(--muted); font-size: 10px; font-weight: 700; }
+  .detail-kv strong { font-size: 13px; color: var(--primary); }
+
 </style>
 </head>
 <body>
@@ -644,7 +698,7 @@
   <div class="header-top">
     <div class="brand">
       <h1>Jai Devi Handloom</h1>
-      <p>Stock & FY Ledger • Yashoda Nagar, Kanpur</p>
+      <p>v4.2 • Stock, Smart Insights & FY Ledger • Kanpur</p>
     </div>
     <div class="header-actions">
       <button class="icon-btn drive-btn" onclick="oneTapGoogleDriveBackup()" title="One-Tap Backup to Google Drive">☁️ Drive Backup</button>
@@ -662,6 +716,15 @@
 </header>
 
 <div class="container">
+  <!-- FY YEAR RECAP BANNER (SHOWN FROM 15 MARCH OR ON DEMAND) -->
+  <div class="fy-recap-banner" id="fyRecapBanner">
+    <div>
+      <strong>📅 Year-End FY Recap Ready!</strong>
+      <div style="font-size:11px;opacity:0.92;">Financial year closing window — view your full-year report.</div>
+    </div>
+    <button class="btn btn-warning btn-xs" onclick="openFyRecapModal()">Open Recap</button>
+  </div>
+
   <!-- SMART AUTO-BACKUP REMINDER BANNER -->
   <div class="backup-banner" id="backupBanner">
     <span id="backupBannerText">⚠️ Save a backup to Google Drive so your shop data & bill photos stay safe!</span>
@@ -689,11 +752,12 @@
       <div class="grid-2" style="margin-bottom:8px;">
         <input type="text" id="mSearch" placeholder="Search model/design..." oninput="renderMattresses()">
         <select id="mSort" onchange="renderMattresses()">
-          <option value="newest">Sort: Latest Added</option>
+          <option value="lwtAsc">Sort: L×W×T (Small → Large)</option>
+          <option value="lwtDesc">Sort: L×W×T (Large → Small)</option>
+          <option value="dateDesc">Sort Date: Newest First</option>
+          <option value="dateAsc">Sort Date: Oldest First</option>
           <option value="piecesDesc">Pieces: High to Low</option>
           <option value="piecesAsc">Pieces: Low to High</option>
-          <option value="size">Sort by Size</option>
-          <option value="thickness">Sort by Thickness</option>
           <option value="quality">Sort by Quality</option>
         </select>
       </div>
@@ -801,17 +865,36 @@
     <div id="otherList"></div>
   </div>
 
-  <!-- SECTION 4: COMPACT ALERTS -->
+  <!-- SECTION 4: ALERTS, DUMP, MVP, WEEKLY REPORT & SMART SUGGESTIONS -->
   <div id="sec-alerts" class="section">
     <div class="panel" style="padding:10px 12px;">
-      <div class="panel-title" style="margin:0;">
-        <span>🚨 Low-Stock At-a-Glance (≤ 2 Pcs)</span>
+      <div class="panel-title" style="margin:0 0 8px;">
+        <span>🚨 Notifications, Dump, MVP & Insights</span>
         <label style="font-size:11px;font-weight:700;color:#475569;display:flex;align-items:center;gap:4px;">
           <input type="checkbox" id="alertIncludeGodown" style="width:auto;" onchange="renderAlerts()"> Incl. Godown
         </label>
       </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div>
+          <label style="font-size:10px;font-weight:700;color:var(--muted);">Dump Threshold (Days)</label>
+          <input type="number" id="dumpDaysInput" min="7" value="45" onchange="renderAlerts()">
+        </div>
+        <button class="btn btn-outline btn-xs" style="align-self:end;height:36px;" onclick="openWeeklyReportModal()">📊 Weekly Report</button>
+        <button class="btn btn-primary btn-xs" style="align-self:end;height:36px;" onclick="openFyRecapModal()">📅 FY Recap</button>
+      </div>
     </div>
+
+    <div class="panel-title" style="margin:8px 0 6px;"><span>🔴 Dump Stock (Unsold Too Long)</span></div>
+    <div id="dumpAlertsList"></div>
+
+    <div class="panel-title" style="margin:10px 0 6px;"><span>⚡ MVP Stock (Fastest Selling)</span></div>
+    <div id="mvpAlertsList"></div>
+
+    <div class="panel-title" style="margin:10px 0 6px;"><span>📉 Low-Stock Alerts (≤ 2 Pcs)</span></div>
     <div id="alertsList"></div>
+
+    <div class="panel-title" style="margin:12px 0 6px;"><span>💡 Smart Stock Suggestions (Add / Remove)</span></div>
+    <div id="suggestionsList"></div>
   </div>
 
   <!-- SECTION 5: PARTY LEDGER -->
@@ -1012,29 +1095,28 @@
       <label>Model / Design Name *</label>
       <input type="text" id="mName" placeholder="e.g. Sleepwell Ortho Plus">
     </div>
-    <div class="grid-2">
+    <div class="grid-3">
       <div class="form-group">
-        <label>Size</label>
-        <select id="mSize" onchange="toggleCustomMattressInputs()">
-          <option value="Single">Single</option>
-          <option value="Double" selected>Double</option>
-          <option value="Queen">Queen</option>
-          <option value="King">King</option>
-          <option value="Custom">Custom Size...</option>
-        </select>
-        <input type="text" id="mCustomSize" placeholder="e.g. 72x60 inch" style="display:none;margin-top:6px;">
+        <label>Length (in)</label>
+        <input type="number" id="mLen" min="1" value="72" placeholder="72">
       </div>
       <div class="form-group">
-        <label>Thickness</label>
-        <select id="mThick" onchange="toggleCustomMattressInputs()">
-          <option value="4 inch">4 inch</option>
-          <option value="5 inch">5 inch</option>
-          <option value="6 inch" selected>6 inch</option>
-          <option value="8 inch">8 inch</option>
-          <option value="10 inch">10 inch</option>
-          <option value="Custom">Custom Thickness...</option>
-        </select>
-        <input type="text" id="mCustomThick" placeholder="e.g. 7 inch" style="display:none;margin-top:6px;">
+        <label>Width (in)</label>
+        <input type="number" id="mWid" min="1" value="60" placeholder="60">
+      </div>
+      <div class="form-group">
+        <label>Thickness (in)</label>
+        <input type="number" id="mThickNum" min="1" step="0.5" value="6" placeholder="6">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Buy Price (₹, Optional)</label>
+        <input type="number" id="mBuyPrice" min="0" placeholder="e.g. 6200">
+      </div>
+      <div class="form-group">
+        <label>Source / Supplier (Optional)</label>
+        <input type="text" id="mSource" placeholder="e.g. Maruti Foam">
       </div>
     </div>
     <div class="grid-2">
@@ -1052,6 +1134,20 @@
         <label>Pieces in Stock</label>
         <input type="number" id="mPieces" min="0" value="4">
       </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Buy Price (₹, Optional)</label>
+        <input type="number" id="cBuyPrice" min="0" placeholder="e.g. 320">
+      </div>
+      <div class="form-group">
+        <label>Source / Supplier (Optional)</label>
+        <input type="text" id="cSource" placeholder="e.g. Panipat Mill">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Source / Supplier (Optional)</label>
+      <input type="text" id="oSource" placeholder="e.g. Shree Balaji Handloom">
     </div>
     <div class="form-group">
       <label>Storage Location</label>
@@ -1278,6 +1374,42 @@
   </div>
 </div>
 
+<!-- ITEM DETAIL PAGE MODAL -->
+<div class="modal-backdrop" id="itemDetailModal">
+  <div class="modal">
+    <h3 id="detailTitle">Item Details</h3>
+    <div id="detailBody"></div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('itemDetailModal')">Close</button>
+      <button class="btn btn-primary" id="detailEditBtn">✏️ Edit Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- WEEKLY REPORT MODAL -->
+<div class="modal-backdrop" id="weeklyReportModal">
+  <div class="modal">
+    <h3>📊 Weekly Stock & Sales Report</h3>
+    <div id="weeklyReportBody" style="font-size:12.5px;"></div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('weeklyReportModal')">Close</button>
+      <button class="btn btn-success" onclick="shareWeeklyReportWA()">📤 Share WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<!-- FY YEAR RECAP MODAL -->
+<div class="modal-backdrop" id="fyRecapModal">
+  <div class="modal">
+    <h3>📅 Financial Year Recap Report</h3>
+    <div id="fyRecapBody" style="font-size:12.5px;"></div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('fyRecapModal')">Close</button>
+      <button class="btn btn-primary" onclick="downloadFyRecapPDF()">📄 Download PDF</button>
+    </div>
+  </div>
+</div>
+
 <!-- CUSTOM CONFIRM MODAL -->
 <div class="modal-backdrop" id="confirmModal" style="z-index:75;">
   <div class="modal" style="max-width:360px;">
@@ -1328,13 +1460,13 @@ function safeSetItem(k, v) {
 
 const defaultData = {
   mattresses: [
-    { id: 'm1', name: 'Ortho Bonded Foam', size: 'Double', thickness: '6 inch', quality: 'Orthopedic', pieces: 5, location: 'shop', photo: '' },
-    { id: 'm2', name: 'Royal Pocket Spring', size: 'King', thickness: '8 inch', quality: 'Spring', pieces: 2, location: 'shop', photo: '' },
-    { id: 'm3', name: 'Classic Cotton Gadda', size: 'Single', thickness: '4 inch', quality: 'Cotton', pieces: 8, location: 'godown', photo: '' }
+    { id: 'm1', name: 'Ortho Bonded Foam', length: 72, width: 60, thicknessNum: 6, size: '72×60×6 in', thickness: '6 inch', quality: 'Orthopedic', pieces: 5, buyPrice: 6400, source: 'Maruti Foam Sales', sortDate: '2026-11-12', soldCount: 9, lastSoldDate: '2026-12-18', location: 'shop', photo: '' },
+    { id: 'm2', name: 'Royal Pocket Spring', length: 78, width: 72, thicknessNum: 8, size: '78×72×8 in', thickness: '8 inch', quality: 'Spring', pieces: 2, buyPrice: 11200, source: 'Kurlon Hub', sortDate: '2026-10-05', soldCount: 14, lastSoldDate: '2026-12-21', location: 'shop', photo: '' },
+    { id: 'm3', name: 'Classic Cotton Gadda', length: 72, width: 36, thicknessNum: 4, size: '72×36×4 in', thickness: '4 inch', quality: 'Cotton', pieces: 8, buyPrice: 1850, source: 'Local Karigar', sortDate: '2026-08-01', soldCount: 1, lastSoldDate: '2026-09-12', location: 'godown', photo: '' }
   ],
   curtains: [
-    { id: 'c1', name: 'Velvet Emboss Maroon', color: 'Maroon', p7: 10, p9: 6, location: 'shop', photo: '' },
-    { id: 'c2', name: 'Jacquard Floral Beige', color: 'Beige', p7: 2, p9: 1, location: 'shop', photo: '' }
+    { id: 'c1', name: 'Velvet Emboss Maroon', color: 'Maroon', p7: 10, p9: 6, buyPrice: 340, source: 'Panipat Mill', sortDate: '2026-11-20', soldCount: 18, lastSoldDate: '2026-12-20', location: 'shop', photo: '' },
+    { id: 'c2', name: 'Jacquard Floral Beige', color: 'Beige', p7: 2, p9: 1, buyPrice: 290, source: 'Surat Looms', sortDate: '2026-07-15', soldCount: 2, lastSoldDate: '2026-08-25', location: 'shop', photo: '' }
   ],
   other: [
     { id: 'o1', category: 'Blanket', name: 'Cloudy Mink Floral', size: 'Double Bed', speciality: 'Super Soft, Heavy Winter', price: 1650, pieces: 4, location: 'shop', photo: '' },
@@ -2028,10 +2160,12 @@ function renderMattresses() {
   if (fThick) list = list.filter(i => i.thickness === fThick);
   if (fQual) list = list.filter(i => i.quality === fQual);
 
-  if (sort === 'piecesDesc') list.sort((a,b) => b.pieces - a.pieces);
+  if (sort === 'lwtAsc') list.sort((a,b) => getMattressLWT(a).vol - getMattressLWT(b).vol);
+  else if (sort === 'lwtDesc') list.sort((a,b) => getMattressLWT(b).vol - getMattressLWT(a).vol);
+  else if (sort === 'dateDesc') list.sort((a,b) => (b.sortDate||'').localeCompare(a.sortDate||''));
+  else if (sort === 'dateAsc') list.sort((a,b) => (a.sortDate||'').localeCompare(b.sortDate||''));
+  else if (sort === 'piecesDesc') list.sort((a,b) => b.pieces - a.pieces);
   else if (sort === 'piecesAsc') list.sort((a,b) => a.pieces - b.pieces);
-  else if (sort === 'size') list.sort((a,b) => a.size.localeCompare(b.size));
-  else if (sort === 'thickness') list.sort((a,b) => (parseFloat(a.thickness)||0) - (parseFloat(b.thickness)||0));
   else if (sort === 'quality') list.sort((a,b) => a.quality.localeCompare(b.quality));
 
   const el = document.getElementById('mattressList');
@@ -2044,9 +2178,9 @@ function renderMattresses() {
         <div class="card-info">
           <div class="card-title">${esc(m.name)}</div>
           <div class="badges">
-            <span class="badge">${esc(m.size)}</span>
-            <span class="badge thick">${esc(m.thickness)}</span>
+            <span class="badge dim">📐 ${esc(getMattressLWT(m).label)}</span>
             <span class="badge qual">${esc(m.quality)}</span>
+            <span class="badge">📅 ${esc(m.sortDate || '2026-12-01')}</span>
             ${m.location==='godown' ? '<span class="badge godown">📦 Godown</span>' : ''}
             ${m.pieces<=2 ? `<span class="badge low">Low: ${m.pieces} left</span>` : ''}
           </div>
@@ -2058,6 +2192,7 @@ function renderMattresses() {
           <button class="btn btn-danger btn-sm" onclick="adjMattress('${m.id}', -1)">-1 Sold</button>
           <button class="btn btn-success btn-sm" onclick="adjMattress('${m.id}', 1)">+1 Add</button>
           <button class="btn btn-godown btn-sm" onclick="toggleLocation('mattresses','${m.id}')">${m.location==='godown'?'To Shop':'Godown'}</button>
+          <button class="btn btn-outline btn-sm" onclick="openItemDetail('mattresses','${m.id}')">Page</button>
           <button class="btn btn-outline btn-sm" onclick="openMattressModal('${m.id}')">Edit</button>
         </div>
       </div>
@@ -2070,7 +2205,8 @@ function adjMattress(id, delta) {
   if (!m || m.pieces + delta < 0) return;
   const snap = snapshotState();
   m.pieces += delta;
-  const msg = `${m.name} (${m.size}): ${delta > 0 ? '+1 added' : '-1 sold'} → ${m.pieces} pcs`;
+  if (delta < 0) { m.soldCount = (m.soldCount || 0) + Math.abs(delta); m.lastSoldDate = new Date().toISOString().slice(0,10); }
+  const msg = `${m.name} (${getMattressLWT(m).label}): ${delta > 0 ? '+1 added' : '-1 sold'} → ${m.pieces} pcs`;
   logStockAction(msg);
   saveState(msg, snap);
 }
@@ -2086,25 +2222,12 @@ function openMattressModal(id) {
   document.getElementById('mEditId').value = m ? m.id : '';
   document.getElementById('mName').value = m ? m.name : '';
 
-  const stdSizes = ['Single', 'Double', 'Queen', 'King'];
-  if (m && !stdSizes.includes(m.size)) {
-    document.getElementById('mSize').value = 'Custom';
-    document.getElementById('mCustomSize').value = m.size;
-  } else {
-    document.getElementById('mSize').value = m ? m.size : 'Double';
-    document.getElementById('mCustomSize').value = '';
-  }
-
-  const stdThicks = ['4 inch', '5 inch', '6 inch', '8 inch', '10 inch'];
-  if (m && !stdThicks.includes(m.thickness)) {
-    document.getElementById('mThick').value = 'Custom';
-    document.getElementById('mCustomThick').value = m.thickness;
-  } else {
-    document.getElementById('mThick').value = m ? m.thickness : '6 inch';
-    document.getElementById('mCustomThick').value = '';
-  }
-
-  toggleCustomMattressInputs();
+  const dim = m ? getMattressLWT(m) : { l: 72, w: 60, t: 6 };
+  document.getElementById('mLen').value = dim.l;
+  document.getElementById('mWid').value = dim.w;
+  document.getElementById('mThickNum').value = dim.t;
+  document.getElementById('mBuyPrice').value = m ? (m.buyPrice || '') : '';
+  document.getElementById('mSource').value = m ? (m.source || '') : '';
   document.getElementById('mQual').value = m ? m.quality : 'Orthopedic';
   document.getElementById('mPieces').value = m ? m.pieces : 4;
   document.getElementById('mLoc').value = m ? (m.location || 'shop') : 'shop';
@@ -2116,23 +2239,33 @@ function openMattressModal(id) {
 async function saveMattress() {
   const name = document.getElementById('mName').value.trim();
   if (!name) return showToast('Please enter mattress model/design name', false);
-  const sizeVal = document.getElementById('mSize').value === 'Custom'
-    ? (document.getElementById('mCustomSize').value.trim() || 'Custom')
-    : document.getElementById('mSize').value;
-  const thickVal = document.getElementById('mThick').value === 'Custom'
-    ? (document.getElementById('mCustomThick').value.trim() || 'Custom')
-    : document.getElementById('mThick').value;
+  const lVal = Math.max(1, parseFloat(document.getElementById('mLen').value || '72'));
+  const wVal = Math.max(1, parseFloat(document.getElementById('mWid').value || '60'));
+  const tVal = Math.max(0.5, parseFloat(document.getElementById('mThickNum').value || '6'));
+  const sizeVal = `${lVal}×${wVal}×${tVal} in`;
+  const thickVal = `${tVal} inch`;
+  const buyPriceVal = parseFloat(document.getElementById('mBuyPrice').value || '0') || 0;
+  const sourceVal = document.getElementById('mSource').value.trim();
 
   const id = document.getElementById('mEditId').value;
+  const existing = id ? state.mattresses.find(x => x.id === id) : null;
   const photo = await readImageFile(document.getElementById('mPhoto'));
   const snap = snapshotState();
   const payload = {
     id: id || 'm_' + Date.now(),
     name,
+    length: lVal,
+    width: wVal,
+    thicknessNum: tVal,
     size: sizeVal,
     thickness: thickVal,
     quality: document.getElementById('mQual').value,
     pieces: Math.max(0, parseInt(document.getElementById('mPieces').value || '0', 10)),
+    buyPrice: buyPriceVal,
+    source: sourceVal,
+    sortDate: existing ? (existing.sortDate || new Date().toISOString().slice(0,10)) : new Date().toISOString().slice(0,10),
+    soldCount: existing ? (existing.soldCount || 0) : 0,
+    lastSoldDate: existing ? (existing.lastSoldDate || '') : '',
     location: document.getElementById('mLoc').value,
     photo
   };
@@ -2236,7 +2369,8 @@ function renderCurtains() {
           </div>
           <div class="card-actions">
             <button class="btn btn-godown btn-sm" onclick="toggleLocation('curtains','${c.id}')">${c.location==='godown'?'To Shop':'Godown'}</button>
-            <button class="btn btn-outline btn-sm" onclick="openCurtainModal('${c.id}')">Edit</button>
+            <button class="btn btn-outline btn-sm" onclick="openItemDetail('curtains','${c.id}')">Page</button>
+          <button class="btn btn-outline btn-sm" onclick="openCurtainModal('${c.id}')">Edit</button>
           </div>
         </div>
       </div>
@@ -2271,6 +2405,8 @@ function openCurtainModal(id) {
   document.getElementById('cEditId').value = c ? c.id : '';
   document.getElementById('cName').value = c ? c.name : '';
   document.getElementById('cColor').value = c ? (c.color || '') : '';
+  document.getElementById('cBuyPrice').value = c ? (c.buyPrice || '') : '';
+  document.getElementById('cSource').value = c ? (c.source || '') : '';
   document.getElementById('c7').value = c ? c.p7 : 8;
   document.getElementById('c9').value = c ? c.p9 : 6;
   document.getElementById('cLoc').value = c ? (c.location || 'shop') : 'shop';
@@ -2286,12 +2422,18 @@ async function saveCurtain() {
   const photo = await readImageFile(document.getElementById('cPhoto'));
   const snap = snapshotState();
   const colorVal = document.getElementById('cColor').value.trim();
+  const existingC = id ? state.curtains.find(x => x.id === id) : null;
   const payload = {
     id: id || 'c_' + Date.now(),
     name,
     color: colorVal,
     p7: Math.max(0, parseInt(document.getElementById('c7').value || '0', 10)),
     p9: Math.max(0, parseInt(document.getElementById('c9').value || '0', 10)),
+    buyPrice: parseFloat(document.getElementById('cBuyPrice').value || '0') || 0,
+    source: document.getElementById('cSource').value.trim(),
+    sortDate: existingC ? (existingC.sortDate || new Date().toISOString().slice(0,10)) : new Date().toISOString().slice(0,10),
+    soldCount: existingC ? (existingC.soldCount || 0) : 0,
+    lastSoldDate: existingC ? (existingC.lastSoldDate || '') : '',
     location: document.getElementById('cLoc').value,
     photo
   };
@@ -2359,6 +2501,7 @@ function renderOther() {
           <button class="btn btn-danger btn-sm" onclick="adjOther('${o.id}', -1)">-1 Sold</button>
           <button class="btn btn-success btn-sm" onclick="adjOther('${o.id}', 1)">+1 Add</button>
           <button class="btn btn-godown btn-sm" onclick="toggleLocation('other','${o.id}')">${o.location==='godown'?'To Shop':'Godown'}</button>
+          <button class="btn btn-outline btn-sm" onclick="openItemDetail('other','${o.id}')">Page</button>
           <button class="btn btn-outline btn-sm" onclick="openOtherModal('${o.id}')">Edit</button>
         </div>
       </div>
@@ -2387,6 +2530,7 @@ function openOtherModal(id) {
   document.getElementById('oPrice').value = o ? (o.price || '') : '';
   document.getElementById('oPieces').value = o ? o.pieces : 5;
   document.getElementById('oLoc').value = o ? (o.location || 'shop') : 'shop';
+  document.getElementById('oSource').value = o ? (o.source || '') : '';
   document.getElementById('oPhoto').value = '';
   document.getElementById('oDeleteWrap').style.display = o ? 'block' : 'none';
   document.getElementById('otherModal').classList.add('open');
@@ -2398,6 +2542,7 @@ async function saveOther() {
   const id = document.getElementById('oEditId').value;
   const photo = await readImageFile(document.getElementById('oPhoto'));
   const snap = snapshotState();
+  const existingO = id ? state.other.find(x => x.id === id) : null;
   const payload = {
     id: id || 'o_' + Date.now(),
     category: document.getElementById('oCat').value,
@@ -2406,6 +2551,10 @@ async function saveOther() {
     speciality: document.getElementById('oSpec').value.trim(),
     price: parseFloat(document.getElementById('oPrice').value || '0') || 0,
     pieces: Math.max(0, parseInt(document.getElementById('oPieces').value || '0', 10)),
+    source: document.getElementById('oSource').value.trim(),
+    sortDate: existingO ? (existingO.sortDate || new Date().toISOString().slice(0,10)) : new Date().toISOString().slice(0,10),
+    soldCount: existingO ? (existingO.soldCount || 0) : 0,
+    lastSoldDate: existingO ? (existingO.lastSoldDate || '') : '',
     location: document.getElementById('oLoc').value,
     photo
   };
@@ -2442,29 +2591,71 @@ function getLowStockItems(includeGodown) {
 
 function renderAlerts() {
   const incl = document.getElementById('alertIncludeGodown').checked;
+  const dumpDays = document.getElementById('dumpDaysInput') ? document.getElementById('dumpDaysInput').value : 45;
+  const an = getStockAnalytics(dumpDays);
   const shopAlerts = getLowStockItems(false);
-  document.getElementById('hdrAlertCount').textContent = shopAlerts.length;
-  document.getElementById('navAlertCount').textContent = shopAlerts.length;
+  const badgeTotal = shopAlerts.length + an.dumpItems.length;
+  document.getElementById('hdrAlertCount').textContent = badgeTotal;
+  document.getElementById('navAlertCount').textContent = badgeTotal;
+
+  const dumpEl = document.getElementById('dumpAlertsList');
+  if (dumpEl) {
+    const dList = incl ? an.dumpItems : an.dumpItems.filter(x => x.location !== 'godown');
+    dumpEl.innerHTML = dList.length ? dList.map(d => `
+      <div class="alert-row">
+        <div class="alert-info">
+          <div class="alert-name">🔴 DUMP: ${esc(d.name)}</div>
+          <div class="alert-meta">${esc(d.meta)} • Idle ${d.daysIdle} days (${d.pieces} pcs)</div>
+        </div>
+        <div class="alert-right">
+          <button class="btn btn-outline btn-xs" onclick="openItemDetail('${d.collection}','${d.id}')">Page</button>
+        </div>
+      </div>
+    `).join('') : '<div class="empty" style="padding:10px;">No dump items right now.</div>';
+  }
+
+  const mvpEl = document.getElementById('mvpAlertsList');
+  if (mvpEl) {
+    mvpEl.innerHTML = an.mvpItems.length ? an.mvpItems.map(m => `
+      <div class="mvp-row">
+        <div class="alert-info">
+          <div class="alert-name" style="color:#0e7490;">⚡ MVP: ${esc(m.name)}</div>
+          <div class="alert-meta" style="color:#155e75;">${esc(m.meta)} • Sold ${m.soldCount} pcs</div>
+        </div>
+        <span class="badge thick">${m.pieces} left</span>
+      </div>
+    `).join('') : '<div class="empty" style="padding:10px;">Sell items to track MVPs.</div>';
+  }
 
   const list = getLowStockItems(incl);
   const el = document.getElementById('alertsList');
   if (!list.length) {
-    el.innerHTML = '<div class="empty">✅ All stock levels look healthy! No items at 2 pieces or below.</div>';
-    return;
+    el.innerHTML = '<div class="empty" style="padding:10px;">✅ All stock levels look healthy!</div>';
+  } else {
+    el.innerHTML = list.map(a => `
+      <div class="alert-row">
+        <div class="alert-info">
+          <div class="alert-name">${esc(a.name)}</div>
+          <div class="alert-meta">${esc(a.meta)}</div>
+        </div>
+        <div class="alert-right">
+          <span class="qty-pill">${a.qty} pc</span>
+          <button class="btn btn-success btn-sm" onclick="quickAlertRestock('${a.type}','${a.id}','${a.key||''}',1)">+1</button>
+          <button class="btn btn-outline btn-sm" onclick="quickAlertRestock('${a.type}','${a.id}','${a.key||''}',5)">+5</button>
+        </div>
+      </div>
+    `).join('');
   }
-  el.innerHTML = list.map(a => `
-    <div class="alert-row">
-      <div class="alert-info">
-        <div class="alert-name">${esc(a.name)}</div>
-        <div class="alert-meta">${esc(a.meta)}</div>
+
+  const sugEl = document.getElementById('suggestionsList');
+  if (sugEl) {
+    sugEl.innerHTML = an.suggestions.length ? an.suggestions.map(s => `
+      <div class="sug-card ${s.kind}">
+        <div style="font-weight:800;font-size:13px;color:${s.kind==='add'?'var(--success)':'var(--danger)'};">${s.kind==='add'?'➕ ADD':'➖ REMOVE / CLEAR'}: ${esc(s.title)}</div>
+        <div style="font-size:11.5px;color:#334155;margin-top:2px;">${esc(s.reason)}</div>
       </div>
-      <div class="alert-right">
-        <span class="qty-pill">${a.qty} pc</span>
-        <button class="btn btn-success btn-sm" onclick="quickAlertRestock('${a.type}','${a.id}','${a.key||''}',1)">+1</button>
-        <button class="btn btn-outline btn-sm" onclick="quickAlertRestock('${a.type}','${a.id}','${a.key||''}',5)">+5</button>
-      </div>
-    </div>
-  `).join('');
+    `).join('') : '<div class="empty" style="padding:10px;">No smart suggestions right now.</div>';
+  }
 }
 
 function quickAlertRestock(type, id, key, add) {
@@ -3068,6 +3259,7 @@ function markBackupDone() {
   state.meta.changesSinceBackup = 0;
   safeSetItem(STORAGE_KEY, JSON.stringify(state));
   updateStorageHealth();
+  checkFyRecapBanner();
 }
 
 function getBackupJsonAndFilename() {
@@ -3242,6 +3434,172 @@ function closeModal(id) {
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+
+function getMattressLWT(m) {
+  const l = Number(m.length || 72);
+  const w = Number(m.width || (m.size && m.size.includes('King') ? 72 : m.size && m.size.includes('Single') ? 36 : 60));
+  const t = Number(m.thicknessNum || parseFloat(m.thickness) || 6);
+  return { l, w, t, vol: l * w * t, label: `${l}×${w}×${t} in` };
+}
+
+function daysSince(dateStr) {
+  if (!dateStr) return 999;
+  const dt = new Date(dateStr + 'T00:00:00').getTime();
+  if (isNaN(dt)) return 999;
+  return Math.max(0, Math.floor((Date.now() - dt) / 86400000));
+}
+
+function getStockAnalytics(dumpDays) {
+  const threshold = Number(dumpDays || 45);
+  const all = [];
+  state.mattresses.forEach(m => {
+    const dim = getMattressLWT(m);
+    const refDate = m.lastSoldDate || m.sortDate || '2026-08-01';
+    all.push({
+      collection: 'mattresses', id: m.id, name: m.name, cat: 'Mattress',
+      meta: `${dim.label} • ${m.quality}`, pieces: Number(m.pieces || 0),
+      soldCount: Number(m.soldCount || 0), daysIdle: daysSince(refDate),
+      buyPrice: Number(m.buyPrice || 0), source: m.source || '', location: m.location || 'shop'
+    });
+  });
+  state.curtains.forEach(c => {
+    const refDate = c.lastSoldDate || c.sortDate || '2026-08-01';
+    all.push({
+      collection: 'curtains', id: c.id, name: c.name, cat: 'Curtain',
+      meta: `${c.color || 'Mix'} • ${c.p7}×7ft, ${c.p9}×9ft`, pieces: Number(c.p7 || 0) + Number(c.p9 || 0),
+      soldCount: Number(c.soldCount || 0), daysIdle: daysSince(refDate),
+      buyPrice: Number(c.buyPrice || 0), source: c.source || '', location: c.location || 'shop'
+    });
+  });
+  state.other.forEach(o => {
+    const refDate = o.lastSoldDate || o.sortDate || '2026-08-01';
+    all.push({
+      collection: 'other', id: o.id, name: o.name, cat: o.category || 'Blanket+',
+      meta: `${o.size}${o.price ? ' • ₹'+o.price : ''}`, pieces: Number(o.pieces || 0),
+      soldCount: Number(o.soldCount || 0), daysIdle: daysSince(refDate),
+      buyPrice: Number(o.price || 0), source: o.source || '', location: o.location || 'shop'
+    });
+  });
+
+  const dumpItems = all.filter(x => x.pieces > 0 && x.daysIdle >= threshold).sort((a,b) => b.daysIdle - a.daysIdle);
+  const mvpItems = all.filter(x => x.soldCount >= 5).sort((a,b) => b.soldCount - a.soldCount).slice(0, 5);
+  const suggestions = [];
+  mvpItems.forEach(x => {
+    if (x.pieces <= 4) suggestions.push({ kind: 'add', title: `Restock ${x.name} (${x.cat})`, reason: `MVP item (${x.soldCount} sold) with only ${x.pieces} pcs left.` });
+  });
+  dumpItems.forEach(x => {
+    suggestions.push({ kind: 'remove', title: `Clear / Discount ${x.name} (${x.cat})`, reason: `Idle for ${x.daysIdle} days (${x.pieces} pcs) — move to clearance or stop reordering.` });
+  });
+  return { all, dumpItems, mvpItems, suggestions };
+}
+
+function openItemDetail(collection, id) {
+  const item = (state[collection] || []).find(x => x.id === id);
+  if (!item) return;
+  const dim = collection === 'mattresses' ? getMattressLWT(item) : null;
+  const refDate = item.lastSoldDate || item.sortDate || '2026-08-01';
+  const idle = daysSince(refDate);
+  const body = `
+    <div class="detail-kv">
+      <div><small>SORT / ENTRY DATE</small><strong>${esc(item.sortDate || 'N/A')}</strong></div>
+      <div><small>DAYS SINCE LAST SALE</small><strong style="color:${idle>=45?'var(--danger)':'var(--primary)'};">${idle} days</strong></div>
+      <div><small>BUY PRICE (OPTIONAL)</small><strong>${item.buyPrice ? '₹'+Number(item.buyPrice).toLocaleString('en-IN') : 'Not set'}</strong></div>
+      <div><small>SOURCE / SUPPLIER</small><strong>${esc(item.source || 'Not set')}</strong></div>
+      ${dim ? `<div style="grid-column:1/-1;"><small>DIMENSIONS (L × W × T)</small><strong>${esc(dim.label)}</strong></div>` : ''}
+      <div><small>TOTAL SOLD (TRACKED)</small><strong>${Number(item.soldCount || 0)} pcs</strong></div>
+      <div><small>LOCATION</small><strong>${item.location === 'godown' ? 'Godown' : 'Active Shop'}</strong></div>
+    </div>
+    <div style="font-size:12px;color:var(--muted);">Tip: Edit this item to update Buy Price, Source, or Dimensions anytime.</div>
+  `;
+  document.getElementById('detailTitle').textContent = item.name;
+  document.getElementById('detailBody').innerHTML = body;
+  const editBtn = document.getElementById('detailEditBtn');
+  editBtn.onclick = function() {
+    closeModal('itemDetailModal');
+    if (collection === 'mattresses') openMattressModal(id);
+    else if (collection === 'curtains') openCurtainModal(id);
+    else openOtherModal(id);
+  };
+  document.getElementById('itemDetailModal').classList.add('open');
+}
+
+function openWeeklyReportModal() {
+  const an = getStockAnalytics(document.getElementById('dumpDaysInput') ? document.getElementById('dumpDaysInput').value : 45);
+  const logs = (state.auditLog || []).slice(0, 8);
+  document.getElementById('weeklyReportBody').innerHTML = `
+    <div class="summary-strip-3">
+      <div class="stat-box"><small>DUMP ITEMS</small><strong style="color:var(--danger);">${an.dumpItems.length}</strong></div>
+      <div class="stat-box"><small>MVP ITEMS</small><strong style="color:#0891b2;">${an.mvpItems.length}</strong></div>
+      <div class="stat-box"><small>SUGGESTIONS</small><strong>${an.suggestions.length}</strong></div>
+    </div>
+    <div style="font-weight:800;margin-bottom:4px;">Recent Movements:</div>
+    ${logs.length ? logs.map(l => `<div class="log-row"><span>${esc(l.text)}</span><small>${esc(l.time)}</small></div>`).join('') : '<div class="empty">No recent movements.</div>'}
+  `;
+  document.getElementById('weeklyReportModal').classList.add('open');
+}
+
+function shareWeeklyReportWA() {
+  const an = getStockAnalytics(document.getElementById('dumpDaysInput') ? document.getElementById('dumpDaysInput').value : 45);
+  const lines = [
+    '*Jai Devi Handloom — Weekly Report*',
+    `🔴 Dump Items: ${an.dumpItems.length}`,
+    `⚡ MVP Items: ${an.mvpItems.map(x => x.name + ' (' + x.soldCount + ' sold)').join(', ') || 'None'}`,
+    `💡 Suggestions: ${an.suggestions.length}`
+  ];
+  closeModal('weeklyReportModal');
+  openShareModal('📤 Weekly Report on WhatsApp', 'Share your weekly summary:', lines.join('
+'), null);
+}
+
+function checkFyRecapBanner() {
+  const now = new Date();
+  const isRecapWindow = (now.getMonth() === 2 && now.getDate() >= 15); // From 15 March
+  const el = document.getElementById('fyRecapBanner');
+  if (el) el.classList.toggle('show', isRecapWindow);
+}
+
+function openFyRecapModal() {
+  let billed = 0, paid = 0, due = 0;
+  state.parties.forEach(p => {
+    const st = getPartyFYStats(p, selectedFY);
+    billed += st.billed; paid += st.paid; if (st.due > 0) due += st.due;
+  });
+  const stock = computeUnifiedStockRows();
+  const an = getStockAnalytics(45);
+  document.getElementById('fyRecapBody').innerHTML = `
+    <div class="summary-strip-3">
+      <div class="stat-box"><small>FY ${selectedFY} BOUGHT</small><strong>₹${billed.toLocaleString('en-IN')}</strong></div>
+      <div class="stat-box"><small>FY ${selectedFY} PAID</small><strong style="color:var(--success);">₹${paid.toLocaleString('en-IN')}</strong></div>
+      <div class="stat-box"><small>FY ${selectedFY} DUE</small><strong style="color:var(--danger);">₹${due.toLocaleString('en-IN')}</strong></div>
+    </div>
+    <p><strong>Closing Stock:</strong> ${stock.grandTotal} pcs (Mattresses: ${stock.mTotal}, Curtains: ${stock.cTotal}, Blankets+: ${stock.oTotal})</p>
+    <p><strong>Top MVP:</strong> ${an.mvpItems.map(x => esc(x.name)).join(', ') || 'N/A'}</p>
+    <p><strong>Dump to Clear:</strong> ${an.dumpItems.map(x => esc(x.name)).join(', ') || 'None'}</p>
+  `;
+  document.getElementById('fyRecapModal').classList.add('open');
+}
+
+function downloadFyRecapPDF() {
+  let billed = 0, paid = 0, due = 0;
+  state.parties.forEach(p => {
+    const st = getPartyFYStats(p, selectedFY);
+    billed += st.billed; paid += st.paid; if (st.due > 0) due += st.due;
+  });
+  const stock = computeUnifiedStockRows();
+  const blob = buildOfflinePdfBlob(
+    `JAI DEVI HANDLOOM - FY ${selectedFY} RECAP`,
+    'Annual Stock & Ledger Summary',
+    [
+      `Financial Year: FY ${selectedFY}`,
+      `Total Purchased: Rs. ${billed.toLocaleString('en-IN')}`,
+      `Total Paid: Rs. ${paid.toLocaleString('en-IN')}`,
+      `Pending Due: Rs. ${due.toLocaleString('en-IN')}`,
+      `Closing Stock Total: ${stock.grandTotal} pcs`
+    ]
+  );
+  downloadBlobFile(blob, `FY_${selectedFY}_Recap.pdf`, 'FY Recap PDF downloaded!');
 }
 
 function renderAll() {
