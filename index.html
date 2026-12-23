@@ -1135,20 +1135,6 @@
         <input type="number" id="mPieces" min="0" value="4">
       </div>
     </div>
-    <div class="grid-2">
-      <div class="form-group">
-        <label>Buy Price (₹, Optional)</label>
-        <input type="number" id="cBuyPrice" min="0" placeholder="e.g. 320">
-      </div>
-      <div class="form-group">
-        <label>Source / Supplier (Optional)</label>
-        <input type="text" id="cSource" placeholder="e.g. Panipat Mill">
-      </div>
-    </div>
-    <div class="form-group">
-      <label>Source / Supplier (Optional)</label>
-      <input type="text" id="oSource" placeholder="e.g. Shree Balaji Handloom">
-    </div>
     <div class="form-group">
       <label>Storage Location</label>
       <select id="mLoc">
@@ -1175,6 +1161,16 @@
   <div class="modal">
     <h3 id="cModalTitle">Add Curtain Design</h3>
     <input type="hidden" id="cEditId">
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Buy Price (₹, Optional)</label>
+        <input type="number" id="cBuyPrice" min="0" placeholder="e.g. 320">
+      </div>
+      <div class="form-group">
+        <label>Source / Supplier (Optional)</label>
+        <input type="text" id="cSource" placeholder="e.g. Panipat Mill">
+      </div>
+    </div>
     <div class="grid-2">
       <div class="form-group">
         <label>Design Name / Code *</label>
@@ -1233,6 +1229,10 @@
   <div class="modal">
     <h3 id="oModalTitle">Add Blanket / Other Item</h3>
     <input type="hidden" id="oEditId">
+    <div class="form-group">
+      <label>Source / Supplier (Optional)</label>
+      <input type="text" id="oSource" placeholder="e.g. Shree Balaji Handloom">
+    </div>
     <div class="grid-2">
       <div class="form-group">
         <label>Category</label>
@@ -2138,7 +2138,7 @@ function populateMattressFilterDropdowns() {
 
 function resetMattressFilters() {
   document.getElementById('mSearch').value = '';
-  document.getElementById('mSort').value = 'newest';
+  document.getElementById('mSort').value = 'lwtAsc';
   document.getElementById('mFilterSize').value = '';
   document.getElementById('mFilterThick').value = '';
   document.getElementById('mFilterQual').value = '';
@@ -3549,8 +3549,7 @@ function shareWeeklyReportWA() {
     `💡 Suggestions: ${an.suggestions.length}`
   ];
   closeModal('weeklyReportModal');
-  openShareModal('📤 Weekly Report on WhatsApp', 'Share your weekly summary:', lines.join('
-'), null);
+  openShareModal('📤 Weekly Report on WhatsApp', 'Share your weekly summary:', lines.join('\n'), null);
 }
 
 function checkFyRecapBanner() {
