@@ -1059,6 +1059,9 @@
       <button class="btn btn-outline" onclick="closeModal('mattressModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveMattress()">Save Mattress</button>
     </div>
+    <div id="mDeleteWrap" style="margin-top:10px;display:none;">
+      <button class="btn btn-danger btn-sm btn-block" onclick="confirmDeleteStock('mattresses','mEditId','mattressModal','Delete Mattress?','Remove this mattress design from stock?')">🗑️ Delete This Mattress</button>
+    </div>
   </div>
 </div>
 
@@ -1095,6 +1098,9 @@
     <div class="grid-2" style="margin-top:12px;">
       <button class="btn btn-outline" onclick="closeModal('curtainModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveCurtain()">Save Curtain</button>
+    </div>
+    <div id="cDeleteWrap" style="margin-top:10px;display:none;">
+      <button class="btn btn-danger btn-sm btn-block" onclick="confirmDeleteStock('curtains','cEditId','curtainModal','Delete Curtain?','Remove this curtain design from stock?')">🗑️ Delete This Curtain</button>
     </div>
   </div>
 </div>
@@ -1160,6 +1166,9 @@
     <div class="grid-2" style="margin-top:12px;">
       <button class="btn btn-outline" onclick="closeModal('otherModal')">Cancel</button>
       <button class="btn btn-primary" onclick="saveOther()">Save Item</button>
+    </div>
+    <div id="oDeleteWrap" style="margin-top:10px;display:none;">
+      <button class="btn btn-danger btn-sm btn-block" onclick="confirmDeleteStock('other','oEditId','otherModal','Delete Item?','Remove this item from stock?')">🗑️ Delete This Item</button>
     </div>
   </div>
 </div>
@@ -2073,6 +2082,7 @@ function openMattressModal(id) {
   document.getElementById('mPieces').value = m ? m.pieces : 4;
   document.getElementById('mLoc').value = m ? (m.location || 'shop') : 'shop';
   document.getElementById('mPhoto').value = '';
+  document.getElementById('mDeleteWrap').style.display = m ? 'block' : 'none';
   document.getElementById('mattressModal').classList.add('open');
 }
 
@@ -2201,6 +2211,7 @@ function openCurtainModal(id) {
   document.getElementById('c9').value = c ? c.p9 : 6;
   document.getElementById('cLoc').value = c ? (c.location || 'shop') : 'shop';
   document.getElementById('cPhoto').value = '';
+  document.getElementById('cDeleteWrap').style.display = c ? 'block' : 'none';
   document.getElementById('curtainModal').classList.add('open');
 }
 
@@ -2311,6 +2322,7 @@ function openOtherModal(id) {
   document.getElementById('oPieces').value = o ? o.pieces : 5;
   document.getElementById('oLoc').value = o ? (o.location || 'shop') : 'shop';
   document.getElementById('oPhoto').value = '';
+  document.getElementById('oDeleteWrap').style.display = o ? 'block' : 'none';
   document.getElementById('otherModal').classList.add('open');
 }
 
@@ -2937,6 +2949,20 @@ function confirmDeleteTransaction() {
     if (party) party.txs = (party.txs || []).filter(t => t.id !== txId);
     closeModal('txModal');
     saveState('Entry deleted', snap);
+  });
+}
+
+function confirmDeleteStock(collection, inputId, modalId, title, message) {
+  const id = document.getElementById(inputId).value;
+  if (!id) return;
+  const item = (state[collection] || []).find(x => x.id === id);
+  const label = item ? item.name : 'item';
+  askConfirm(title, message, function() {
+    const snap = snapshotState();
+    state[collection] = (state[collection] || []).filter(x => x.id !== id);
+    logStockAction(`Deleted ${label}`);
+    closeModal(modalId);
+    saveState('Item deleted (Undo available)', snap);
   });
 }
 
