@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jai Devi Handloom">
-<title>Jai Devi Handloom v4.9</title>
+<title>Jai Devi Handloom v5.0</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -353,6 +353,34 @@
     border-radius: 8px;
     object-fit: cover;
     border: 1px solid #cbd5e1;
+  }
+
+
+  .cam-modal-box {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    padding: 14px;
+    text-align: center;
+  }
+  .cam-video-wrap {
+    position: relative;
+    width: 100%;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .cam-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 
 </style>
@@ -785,6 +813,24 @@
   </div>
 </div>
 
+<!-- IN-APP LIVE CAMERA MODAL (ZERO PAGE RELOAD) -->
+<div class="backdrop" id="liveCamModal" style="z-index:85;">
+  <div class="cam-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong style="font-size:15px;">📷 Live Camera</strong>
+      <button type="button" class="btn btn-o btn-xs" onclick="switchLiveCamFacing()">🔄 Flip</button>
+    </div>
+    <div class="cam-video-wrap">
+      <video id="liveCamVideo" autoplay playsinline muted></video>
+    </div>
+    <div style="font-size:11px;color:#cbd5e1;margin-bottom:10px;">Tap Capture to click photo directly inside the app (no page refresh)</div>
+    <div class="g2">
+      <button type="button" class="btn btn-o" onclick="closeLiveCam()">Cancel</button>
+      <button type="button" class="btn btn-s" onclick="captureLiveCam()">📸 Capture Photo</button>
+    </div>
+  </div>
+</div>
+
 <div class="zoom" id="zoomBox" onclick="this.classList.remove('open')"><img id="zoomImg"></div>
 <div class="toast" id="toast"><span id="toastTxt"></span><button type="button" class="btn btn-w btn-xs" id="undoBtn" onclick="undo()">Undo</button></div>
 
@@ -835,7 +881,12 @@ function loadS(){
 function saveS(msg, allowUndo){
   if (allowUndo) state.meta.changes = (state.meta.changes || 0) + 1;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){ toast('Storage full! Save backup.'); }
-  renderAll();
+  
+window.addEventListener('pagehide', () => {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {}
+});
+
+renderAll();
   if (msg) toast(msg, allowUndo);
 }
 function makeSnap(){ snap = JSON.stringify(state); }
@@ -876,9 +927,75 @@ function resetPhotoPicker(prefix, existingUrl) {
   setPhotoPreview(prefix, existingUrl || '');
 }
 
-function triggerCam(prefix) {
+let liveCamStream = null;
+let liveCamPrefix = null;
+let liveCamFacing = 'environment';
+
+async function triggerCam(prefix) {
+  liveCamPrefix = prefix;
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    try {
+      await startLiveCamStream();
+      openM('liveCamModal');
+      return;
+    } catch (err) {
+      toast('Opening system camera...');
+    }
+  }
   const el = $(prefix + 'Cam');
   if (el) { el.value = ''; el.click(); }
+}
+
+async function startLiveCamStream() {
+  stopLiveCamStream();
+  liveCamStream = await navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: liveCamFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+    audio: false
+  });
+  const vid = $('liveCamVideo');
+  vid.srcObject = liveCamStream;
+  await vid.play();
+}
+
+function stopLiveCamStream() {
+  if (liveCamStream) {
+    liveCamStream.getTracks().forEach(t => t.stop());
+    liveCamStream = null;
+  }
+  const vid = $('liveCamVideo');
+  if (vid) vid.srcObject = null;
+}
+
+async function switchLiveCamFacing() {
+  liveCamFacing = liveCamFacing === 'environment' ? 'user' : 'environment';
+  try {
+    await startLiveCamStream();
+  } catch (e) {
+    toast('Could not switch camera');
+  }
+}
+
+function captureLiveCam() {
+  const vid = $('liveCamVideo');
+  if (!vid || !vid.videoWidth) return toast('Camera starting, try again...');
+  const cv = document.createElement('canvas');
+  const maxW = 560;
+  const sc = Math.min(1, maxW / vid.videoWidth);
+  cv.width = Math.max(1, Math.round(vid.videoWidth * sc));
+  cv.height = Math.max(1, Math.round(vid.videoHeight * sc));
+  cv.getContext('2d').drawImage(vid, 0, 0, cv.width, cv.height);
+  const dataUrl = cv.toDataURL('image/jpeg', 0.72);
+  if (liveCamPrefix) {
+    pendingPhotos[liveCamPrefix] = dataUrl;
+    setPhotoPreview(liveCamPrefix, dataUrl);
+  }
+  closeLiveCam();
+  toast('Photo captured!');
+}
+
+function closeLiveCam() {
+  stopLiveCamStream();
+  closeM('liveCamModal');
 }
 
 function triggerGal(prefix) {
