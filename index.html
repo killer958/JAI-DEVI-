@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jai Devi Handloom">
-<title>Jai Devi Handloom v4.3 - Stock, Tutorial & FY Ledger Pro</title>
+<title>Jai Devi Handloom v4.7</title>
 <script>
 (function(){
   try {
@@ -745,6 +745,87 @@
   .tut-tips li { margin-bottom: 5px; }
   .tut-tips li:last-child { margin-bottom: 0; }
 
+
+  /* v4.7 UI Polish & Calculator Styles */
+  header {
+    padding: calc(env(safe-area-inset-top, 14px) + 14px) 14px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+  .item-card {
+    border-radius: 16px;
+    padding: 13px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .panel {
+    border-radius: 16px;
+    padding: 13px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .btn {
+    border-radius: 11px;
+    transition: opacity 0.12s ease, transform 0.1s ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .calc-display {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    text-align: right;
+    margin-bottom: 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .calc-expr {
+    font-size: 12px;
+    color: #94a3b8;
+    min-height: 16px;
+    word-break: break-all;
+  }
+  .calc-val {
+    font-size: 26px;
+    font-weight: 800;
+    margin-top: 2px;
+    word-break: break-all;
+  }
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .calc-key {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 14px 6px;
+    font-size: 17px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+  }
+  .calc-key:active {
+    transform: scale(0.96);
+    background: #e2e8f0;
+  }
+  .calc-key.op {
+    background: #eff6ff;
+    color: var(--primary);
+    border-color: #bfdbfe;
+  }
+  .calc-key.clr {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border-color: var(--danger-border);
+  }
+  .calc-key.eq {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
 </style>
 </head>
 <body>
@@ -752,12 +833,12 @@
 <header>
   <div class="header-top">
     <div class="brand">
-      <h1>Jai Devi Handloom</h1>
-      <p>v4.3 • Stock, Tutorial, Insights & FY Ledger • Kanpur</p>
+      <h1 style="font-size:21px;font-weight:900;letter-spacing:0.3px;">Jai Devi Handloom</h1>
     </div>
     <div class="header-actions">
       <button class="icon-btn" style="background:#f59e0b;border-color:#fde68a;color:#0f172a;" onclick="openTutorialModal(0)" title="Step-by-Step App Guide">❓ Guide</button>
       <button class="icon-btn drive-btn" onclick="oneTapGoogleDriveBackup()" title="One-Tap Backup to Google Drive">☁️ Drive Backup</button>
+      <button class="icon-btn" style="background:#0ea5e9;border-color:#7dd3fc;color:#fff;" onclick="openCalcModal()" title="Quick Shop Calculator">🧮 Calc</button>
       <button class="icon-btn" onclick="openTotalStockModal()" title="Unified Total Stock">📊 Stock</button>
       <button class="icon-btn" onclick="switchTab('alerts')" title="Low-Stock Alerts">
         🔔 <span class="bell-badge" id="hdrAlertCount">0</span>
@@ -1491,6 +1572,50 @@
       </label>
       <span id="tutCounterLbl">1 / 7</span>
     </div>
+  </div>
+</div>
+
+<!-- QUICK CALCULATOR MODAL -->
+<div class="modal-backdrop" id="calcModal" style="z-index:74;">
+  <div class="modal" style="max-width:360px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">🧮 Quick Calculator</h3>
+      <button class="btn btn-outline btn-xs" onclick="copyCalcResult()">📋 Copy</button>
+    </div>
+
+    <div class="calc-display">
+      <div class="calc-expr" id="calcExpr"></div>
+      <div class="calc-val" id="calcVal">0</div>
+    </div>
+
+    <div class="calc-grid">
+      <button class="calc-key clr" onclick="calcClear()">C</button>
+      <button class="calc-key op" onclick="calcBackspace()">⌫</button>
+      <button class="calc-key op" onclick="calcInput('%')">%</button>
+      <button class="calc-key op" onclick="calcInput('/')">÷</button>
+
+      <button class="calc-key" onclick="calcInput('7')">7</button>
+      <button class="calc-key" onclick="calcInput('8')">8</button>
+      <button class="calc-key" onclick="calcInput('9')">9</button>
+      <button class="calc-key op" onclick="calcInput('*')">×</button>
+
+      <button class="calc-key" onclick="calcInput('4')">4</button>
+      <button class="calc-key" onclick="calcInput('5')">5</button>
+      <button class="calc-key" onclick="calcInput('6')">6</button>
+      <button class="calc-key op" onclick="calcInput('-')">−</button>
+
+      <button class="calc-key" onclick="calcInput('1')">1</button>
+      <button class="calc-key" onclick="calcInput('2')">2</button>
+      <button class="calc-key" onclick="calcInput('3')">3</button>
+      <button class="calc-key op" onclick="calcInput('+')">+</button>
+
+      <button class="calc-key" onclick="calcInput('00')">00</button>
+      <button class="calc-key" onclick="calcInput('0')">0</button>
+      <button class="calc-key" onclick="calcInput('.')">.</button>
+      <button class="calc-key eq" onclick="calcEquals()">=</button>
+    </div>
+
+    <button class="btn btn-outline btn-block" style="margin-top:12px;" onclick="closeModal('calcModal')">Close</button>
   </div>
 </div>
 
@@ -3844,6 +3969,74 @@ function finishTutorial() {
   safeSetItem(STORAGE_KEY, JSON.stringify(state));
   closeModal('tutorialModal');
   showToast('Tutorial completed! Tap ❓ Guide anytime to reopen.', false);
+}
+
+
+/* QUICK CALCULATOR LOGIC */
+let calcString = '';
+
+function openCalcModal() {
+  updateCalcUI();
+  document.getElementById('calcModal').classList.add('open');
+}
+
+function updateCalcUI() {
+  const exprEl = document.getElementById('calcExpr');
+  const valEl = document.getElementById('calcVal');
+  if (!exprEl || !valEl) return;
+  exprEl.textContent = calcString.replace(/\*/g, '×').replace(/\//g, '÷');
+  valEl.textContent = calcString ? calcString.replace(/\*/g, '×').replace(/\//g, '÷') : '0';
+}
+
+function calcInput(ch) {
+  const ops = ['+', '-', '*', '/', '%'];
+  const last = calcString.slice(-1);
+  if (ops.includes(ch)) {
+    if (!calcString && ch !== '-') return;
+    if (ops.includes(last)) {
+      calcString = calcString.slice(0, -1) + ch;
+      updateCalcUI();
+      return;
+    }
+  }
+  calcString += ch;
+  updateCalcUI();
+}
+
+function calcClear() {
+  calcString = '';
+  document.getElementById('calcExpr').textContent = '';
+  document.getElementById('calcVal').textContent = '0';
+}
+
+function calcBackspace() {
+  calcString = calcString.slice(0, -1);
+  updateCalcUI();
+}
+
+function calcEquals() {
+  if (!calcString) return;
+  try {
+    const sanitized = calcString.replace(/[^0-9+\-*/.%]/g, '');
+    if (!sanitized) return;
+    const processed = sanitized.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+    const res = Function('"use strict";return (' + processed + ')')();
+    if (typeof res === 'number' && isFinite(res)) {
+      const rounded = Math.round(res * 10000) / 10000;
+      document.getElementById('calcExpr').textContent = calcString.replace(/\*/g, '×').replace(/\//g, '÷') + ' =';
+      calcString = String(rounded);
+      document.getElementById('calcVal').textContent = calcString;
+    } else {
+      showToast('Invalid calculation', false);
+    }
+  } catch (e) {
+    showToast('Invalid calculation', false);
+  }
+}
+
+function copyCalcResult() {
+  const val = document.getElementById('calcVal').textContent || '0';
+  copyTextSafe(val, 'Result copied: ' + val);
 }
 
 function renderAll() {
