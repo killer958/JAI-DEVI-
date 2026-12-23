@@ -826,6 +826,24 @@
     border-color: var(--primary);
   }
 
+
+  .badge.short { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .badge.match { background: var(--success-bg); color: var(--success); border-color: #bbf7d0; }
+  .matcher-bar {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .matcher-bar input {
+    width: 120px;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+
 </style>
 </head>
 <body>
@@ -910,6 +928,12 @@
           <option value="Cotton">Cotton</option>
         </select>
       </div>
+      <div class="matcher-bar">
+        <input type="number" id="mReqPcs" min="0" placeholder="Need pcs (e.g. 10)" oninput="renderMattresses()">
+        <label style="font-size:11.5px;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="mOnlyMatch" style="width:auto;" onchange="renderMattresses()"> Only exact matches
+        </label>
+      </div>
     </div>
 
     <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="openMattressModal()">+ Add New Mattress</button>
@@ -946,6 +970,11 @@
         <div>
           <input type="number" id="req9" min="0" placeholder="Req 9ft pcs (e.g. 4)" oninput="renderCurtains()">
         </div>
+      </div>
+      <div class="matcher-bar">
+        <label style="font-size:11.5px;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="cOnlyMatch" style="width:auto;" onchange="renderCurtains()"> Only exact matches
+        </label>
       </div>
     </div>
 
@@ -995,6 +1024,12 @@
           <option value="Standard">Standard</option>
           <option value="Custom">Custom</option>
         </select>
+      </div>
+      <div class="matcher-bar">
+        <input type="number" id="oReqPcs" min="0" placeholder="Need pcs (e.g. 10)" oninput="renderOther()">
+        <label style="font-size:11.5px;font-weight:700;color:#334155;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="oOnlyMatch" style="width:auto;" onchange="renderOther()"> Only exact matches
+        </label>
       </div>
     </div>
 
@@ -2351,6 +2386,8 @@ function resetMattressFilters() {
   document.getElementById('mFilterSize').value = '';
   document.getElementById('mFilterThick').value = '';
   document.getElementById('mFilterQual').value = '';
+  document.getElementById('mReqPcs').value = '';
+  document.getElementById('mOnlyMatch').checked = false;
   renderMattresses();
 }
 
@@ -2378,10 +2415,20 @@ function renderMattresses() {
   else if (sort === 'quality') list.sort((a,b) => a.quality.localeCompare(b.quality));
 
   const el = document.getElementById('mattressList');
+  const reqPcs = parseInt((document.getElementById('mReqPcs') && document.getElementById('mReqPcs').value) || '0', 10);
+  const onlyMatch = !!(document.getElementById('mOnlyMatch') && document.getElementById('mOnlyMatch').checked);
+  if (reqPcs > 0 && onlyMatch) {
+    list = list.filter(m => Number(m.pieces || 0) >= reqPcs);
+  }
   if (!list.length) { el.innerHTML = '<div class="empty">No mattresses match your filter.</div>'; return; }
 
-  el.innerHTML = list.map(m => `
-    <div class="item-card ${m.location==='godown'?'is-godown':''} ${m.pieces<=2?'is-low':''}">
+  el.innerHTML = list.map(m => {
+    const pcs = Number(m.pieces || 0);
+    const hasReq = reqPcs > 0;
+    const missing = hasReq ? Math.max(0, reqPcs - pcs) : 0;
+    const isMatch = hasReq && pcs >= reqPcs;
+    return `
+    <div class="item-card ${m.location==='godown'?'is-godown':''} ${(m.pieces<=2 || missing>0)?'is-low':''}">
       <div class="card-top">
         ${m.photo ? `<img class="thumb" src="${m.photo}" onclick="zoomPhoto('${m.photo}')">` : `<div class="thumb">🛏️</div>`}
         <div class="card-info">
@@ -2392,6 +2439,7 @@ function renderMattresses() {
             <span class="badge">📅 ${esc(m.sortDate || '2026-12-01')}</span>
             ${m.location==='godown' ? '<span class="badge godown">📦 Godown</span>' : ''}
             ${m.pieces<=2 ? `<span class="badge low">Low: ${m.pieces} left</span>` : ''}
+            ${hasReq ? (isMatch ? `<span class="badge match">✅ Ready (${pcs} pcs)</span>` : `<span class="badge short">⚠️ Missing ${missing} pc${missing>1?'s':''}</span>`) : ''}
           </div>
         </div>
       </div>
@@ -2514,6 +2562,7 @@ function clearBulkDemand() {
   document.getElementById('cFilterColor').value = '';
   document.getElementById('req7').value = '';
   document.getElementById('req9').value = '';
+  if (document.getElementById('cOnlyMatch')) document.getElementById('cOnlyMatch').checked = false;
   renderCurtains();
 }
 
@@ -2670,6 +2719,8 @@ function resetOtherFilters() {
   document.getElementById('oSort').value = 'newest';
   document.getElementById('oFilterCat').value = '';
   document.getElementById('oFilterSize').value = '';
+  if (document.getElementById('oReqPcs')) document.getElementById('oReqPcs').value = '';
+  if (document.getElementById('oOnlyMatch')) document.getElementById('oOnlyMatch').checked = false;
   renderOther();
 }
 
@@ -2691,11 +2742,21 @@ function renderOther() {
   else if (sort === 'priceDesc') list.sort((a,b) => (b.price||0) - (a.price||0));
   else if (sort === 'size') list.sort((a,b) => a.size.localeCompare(b.size));
 
+  const oReqPcs = parseInt((document.getElementById('oReqPcs') && document.getElementById('oReqPcs').value) || '0', 10);
+  const oOnlyMatch = !!(document.getElementById('oOnlyMatch') && document.getElementById('oOnlyMatch').checked);
+  if (oReqPcs > 0 && oOnlyMatch) {
+    list = list.filter(o => Number(o.pieces || 0) >= oReqPcs);
+  }
   const el = document.getElementById('otherList');
   if (!list.length) { el.innerHTML = '<div class="empty">No items match your filter.</div>'; return; }
 
-  el.innerHTML = list.map(o => `
-    <div class="item-card ${o.location==='godown'?'is-godown':''} ${o.pieces<=2?'is-low':''}">
+  el.innerHTML = list.map(o => {
+    const pcs = Number(o.pieces || 0);
+    const hasReq = oReqPcs > 0;
+    const missing = hasReq ? Math.max(0, oReqPcs - pcs) : 0;
+    const isMatch = hasReq && pcs >= oReqPcs;
+    return `
+    <div class="item-card ${o.location==='godown'?'is-godown':''} ${(o.pieces<=2 || missing>0)?'is-low':''}">
       <div class="card-top">
         ${o.photo ? `<img class="thumb" src="${o.photo}" onclick="zoomPhoto('${o.photo}')">` : `<div class="thumb">🧣</div>`}
         <div class="card-info">
@@ -2706,6 +2767,7 @@ function renderOther() {
             ${o.price ? `<span class="badge price">₹${o.price}</span>` : ''}
             ${o.location==='godown' ? '<span class="badge godown">📦 Godown</span>' : ''}
             ${o.pieces<=2 ? `<span class="badge low">Low: ${o.pieces} left</span>` : ''}
+            ${hasReq ? (isMatch ? `<span class="badge match">✅ Ready (${pcs} pcs)</span>` : `<span class="badge short">⚠️ Missing ${missing} pc${missing>1?'s':''}</span>`) : ''}
           </div>
           ${o.speciality ? `<div style="font-size:12px;color:#475569;">✨ ${esc(o.speciality)}</div>` : ''}
         </div>
