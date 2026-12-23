@@ -1,0 +1,3168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jai Devi Handloom">
+<title>Jai Devi Handloom - Stock & FY Ledger Pro</title>
+<script>
+(function(){
+  try {
+    var iconSvg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='40' fill='#1e3a8a'/><text x='50%' y='56%' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='74' fill='#ffffff'>JDH</text></svg>";
+    var iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+    var manifest = {
+      name: "Jai Devi Handloom - Stock & Ledger",
+      short_name: "JDH Stock",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#f1f5f9",
+      theme_color: "#1e3a8a",
+      icons: [{ src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }]
+    };
+    var link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(link);
+  } catch (e) {}
+})();
+</script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --danger-border: #fecaca;
+    --success: #16a34a;
+    --success-bg: #f0fdf4;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --warning-border: #fcd34d;
+    --godown: #6d28d9;
+    --godown-bg: #f5f3ff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 84px;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: calc(env(safe-area-inset-top, 16px) + 18px) 14px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 10.5px;
+    color: #cbd5e1;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .icon-btn {
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #fff;
+    border-radius: 9px;
+    padding: 6px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .icon-btn.drive-btn {
+    background: #16a34a;
+    border-color: #4ade80;
+  }
+  .bell-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    min-width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    border: 2px solid #1e3a8a;
+  }
+  .storage-strip {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.14);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: #cbd5e1;
+    gap: 8px;
+  }
+  .container {
+    padding: 12px 14px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .backup-banner {
+    background: var(--warning-bg);
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .backup-banner.show { display: flex; }
+
+  .total-stock-bar {
+    background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%);
+    border: 1px solid #c7d2fe;
+    border-radius: 12px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .total-stock-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .total-stock-pills span {
+    background: #fff;
+    padding: 3px 7px;
+    border-radius: 7px;
+    border: 1px solid #dbeafe;
+  }
+
+  .loc-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: #e2e8f0;
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .loc-tab {
+    border: none;
+    background: transparent;
+    padding: 8px 6px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    cursor: pointer;
+  }
+  .loc-tab.active {
+    background: #fff;
+    color: var(--primary);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+
+  .fy-bar {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+  }
+  .fy-bar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .fy-bar label.fy-lbl {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .fy-bar select {
+    width: auto;
+    min-width: 140px;
+    font-weight: 800;
+    color: var(--primary);
+    border-color: #93c5fd;
+    padding: 6px 10px;
+  }
+  .cf-toggle {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px dashed #bfdbfe;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1e40af;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .panel-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 6px;
+  }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    font-size: 13px;
+    background: #fff;
+    color: var(--text);
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--primary-light);
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-warning { background: var(--warning); color: #fff; }
+  .btn-godown { background: var(--godown-bg); color: var(--godown); border: 1px solid #ddd6fe; }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid #cbd5e1; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+  .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+  .btn-block { width: 100%; }
+
+  .item-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .item-card.clickable { cursor: pointer; }
+  .item-card.clickable:active { transform: scale(0.99); }
+  .item-card.is-godown {
+    border-left: 4px solid var(--godown);
+    background: #faf8ff;
+  }
+  .item-card.is-low {
+    border-color: #fca5a5;
+  }
+  .card-top {
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+  }
+  .thumb {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    object-fit: cover;
+    background: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: #64748b;
+    cursor: zoom-in;
+  }
+  .card-info { flex: 1; min-width: 0; }
+  .card-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin: 0 0 5px;
+    word-break: break-word;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .badge.thick { background: #f0fdf4; color: #15803d; border-color: #bbf7d0; }
+  .badge.qual { background: #fefce8; color: #a16207; border-color: #fef08a; }
+  .badge.price { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+  .badge.godown { background: var(--godown-bg); color: var(--godown); border-color: #ddd6fe; }
+  .badge.low { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+  .stock-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    flex-wrap: wrap;
+  }
+  .pieces-display {
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .alert-row {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-left: 4px solid var(--danger);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .alert-info { min-width: 0; flex: 1; }
+  .alert-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: #7f1d1d;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .alert-meta {
+    font-size: 11px;
+    color: #991b1b;
+    margin-top: 2px;
+  }
+  .alert-right {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .qty-pill {
+    background: var(--danger);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 7px;
+    border-radius: 999px;
+  }
+
+  .summary-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .summary-strip-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .stat-box {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .stat-box small { color: var(--muted); font-size: 10px; font-weight: 700; display: block; text-transform: uppercase; }
+  .stat-box strong { font-size: 15px; font-weight: 800; color: var(--primary); }
+
+  .tx-item {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px;
+    margin-bottom: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .tx-item.bill-unpaid {
+    background: var(--danger-bg);
+    border: 1px solid var(--danger-border);
+    border-left: 5px solid var(--danger);
+  }
+  .tx-item.bill-partial {
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-border);
+    border-left: 5px solid var(--warning);
+  }
+  .tx-item.bill-paid {
+    background: #f8fafc;
+    border-left: 5px solid var(--success);
+  }
+  .status-pill {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .status-pill.unpaid { background: var(--danger); color: #fff; }
+  .status-pill.partial { background: var(--warning); color: #fff; }
+  .status-pill.paid { background: var(--success); color: #fff; }
+
+  .tx-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #cbd5e1;
+    cursor: zoom-in;
+    flex-shrink: 0;
+  }
+
+  .log-row {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stock-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .stock-table th, .stock-table td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .stock-table th {
+    background: #f8fafc;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 11px;
+  }
+
+  nav.bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 6px 4px calc(env(safe-area-inset-bottom, 6px) + 4px);
+    z-index: 45;
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.06);
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    position: relative;
+    padding: 4px 2px;
+  }
+  .nav-btn span.ico { font-size: 18px; }
+  .nav-btn.active { color: var(--primary); }
+  .nav-badge {
+    position: absolute;
+    top: 1px;
+    right: 14%;
+    background: var(--danger);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 999px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.68);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 460px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 16px;
+  }
+  .modal h3 { margin: 0 0 12px; font-size: 16px; color: var(--primary); }
+  .form-group { margin-bottom: 10px; }
+  .form-group label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+  .zoom-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 80;
+    padding: 16px;
+  }
+  .zoom-backdrop.open { display: flex; }
+  .zoom-backdrop img {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: 10px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 78px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #0f172a;
+    color: #fff;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 70;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+    max-width: 92%;
+  }
+  .toast.show { display: flex; }
+  .empty { text-align: center; padding: 26px 12px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div class="brand">
+      <h1>Jai Devi Handloom</h1>
+      <p>Stock & FY Ledger • Yashoda Nagar, Kanpur</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn drive-btn" onclick="oneTapGoogleDriveBackup()" title="One-Tap Backup to Google Drive">☁️ Drive Backup</button>
+      <button class="icon-btn" onclick="openTotalStockModal()" title="Unified Total Stock">📊 Stock</button>
+      <button class="icon-btn" onclick="switchTab('alerts')" title="Low-Stock Alerts">
+        🔔 <span class="bell-badge" id="hdrAlertCount">0</span>
+      </button>
+      <button class="icon-btn" onclick="openBackupModal()" title="Backup & Restore Options">⚙️</button>
+    </div>
+  </div>
+  <div class="storage-strip">
+    <span id="storageMeter">💾 Storage: Ready</span>
+    <span id="lastBackupLabel">Last Backup: Never</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SMART AUTO-BACKUP REMINDER BANNER -->
+  <div class="backup-banner" id="backupBanner">
+    <span id="backupBannerText">⚠️ Save a backup to Google Drive so your shop data & bill photos stay safe!</span>
+    <button class="btn btn-success btn-xs" onclick="oneTapGoogleDriveBackup()">☁️ Save to Drive</button>
+  </div>
+
+  <!-- UNIFIED TOTAL STOCK BAR -->
+  <div class="total-stock-bar" onclick="openTotalStockModal()">
+    <div class="total-stock-pills" id="totalStockPills"></div>
+    <span style="font-size:11px;font-weight:800;color:var(--primary);white-space:nowrap;">View All ›</span>
+  </div>
+
+  <!-- SECTION 1: MATTRESSES -->
+  <div id="sec-mattresses" class="section active">
+    <div class="loc-tabs" id="loc-mattresses"></div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>🛏️ Mattress Sorter & Filter</span>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-outline btn-xs" onclick="shareStockSummary('mattresses')">📤 WhatsApp</button>
+          <button class="btn btn-outline btn-xs" onclick="resetMattressFilters()">Reset</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="mSearch" placeholder="Search model/design..." oninput="renderMattresses()">
+        <select id="mSort" onchange="renderMattresses()">
+          <option value="newest">Sort: Latest Added</option>
+          <option value="piecesDesc">Pieces: High to Low</option>
+          <option value="piecesAsc">Pieces: Low to High</option>
+          <option value="size">Sort by Size</option>
+          <option value="thickness">Sort by Thickness</option>
+          <option value="quality">Sort by Quality</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <select id="mFilterSize" onchange="renderMattresses()"></select>
+        <select id="mFilterThick" onchange="renderMattresses()"></select>
+        <select id="mFilterQual" onchange="renderMattresses()">
+          <option value="">All Quality</option>
+          <option value="Orthopedic">Orthopedic</option>
+          <option value="Foam">Foam</option>
+          <option value="Spring">Spring</option>
+          <option value="Coir">Coir</option>
+          <option value="Cotton">Cotton</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="openMattressModal()">+ Add New Mattress</button>
+    <div id="mattressList"></div>
+  </div>
+
+  <!-- SECTION 2: CURTAINS -->
+  <div id="sec-curtains" class="section">
+    <div class="loc-tabs" id="loc-curtains"></div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>🪟 Bulk Customer Demand Matcher</span>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-outline btn-xs" onclick="shareStockSummary('curtains')">📤 WhatsApp</button>
+          <button class="btn btn-outline btn-xs" onclick="clearBulkDemand()">Clear</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#475569;">Required 7-Foot Pcs</label>
+          <input type="number" id="req7" min="0" placeholder="e.g. 6" oninput="renderCurtains()">
+        </div>
+        <div>
+          <label style="font-size:11px;font-weight:700;color:#475569;">Required 9-Foot Pcs</label>
+          <input type="number" id="req9" min="0" placeholder="e.g. 4" oninput="renderCurtains()">
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="openCurtainModal()">+ Add Curtain Design</button>
+    <div id="curtainList"></div>
+  </div>
+
+  <!-- SECTION 3: BLANKETS & OTHER -->
+  <div id="sec-other" class="section">
+    <div class="loc-tabs" id="loc-other"></div>
+
+    <div class="panel">
+      <div class="panel-title">
+        <span>🧣 Blankets & Other Items Sorter</span>
+        <div style="display:flex;gap:5px;">
+          <button class="btn btn-outline btn-xs" onclick="shareStockSummary('other')">📤 WhatsApp</button>
+          <button class="btn btn-outline btn-xs" onclick="resetOtherFilters()">Reset</button>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <input type="text" id="oSearch" placeholder="Search variety / speciality..." oninput="renderOther()">
+        <select id="oSort" onchange="renderOther()">
+          <option value="newest">Sort: Latest Added</option>
+          <option value="piecesDesc">Pieces: High to Low</option>
+          <option value="piecesAsc">Pieces: Low to High</option>
+          <option value="priceAsc">Price: Low to High</option>
+          <option value="priceDesc">Price: High to Low</option>
+          <option value="size">Sort by Size</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <select id="oFilterCat" onchange="renderOther()">
+          <option value="">All Categories</option>
+          <option value="Blanket">Blanket</option>
+          <option value="Bedsheet">Bedsheet</option>
+          <option value="Cover">Cover</option>
+          <option value="Pillow">Pillow</option>
+          <option value="Dohar / Quilt">Dohar / Quilt</option>
+          <option value="Rug / Carpet">Rug / Carpet</option>
+          <option value="Other">Other</option>
+        </select>
+        <select id="oFilterSize" onchange="renderOther()">
+          <option value="">All Sizes</option>
+          <option value="Single Bed">Single Bed</option>
+          <option value="Double Bed">Double Bed</option>
+          <option value="King Size">King Size</option>
+          <option value="Standard">Standard</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary btn-block" style="margin-bottom:12px;" onclick="openOtherModal()">+ Add Blanket / Other Item</button>
+    <div id="otherList"></div>
+  </div>
+
+  <!-- SECTION 4: COMPACT ALERTS -->
+  <div id="sec-alerts" class="section">
+    <div class="panel" style="padding:10px 12px;">
+      <div class="panel-title" style="margin:0;">
+        <span>🚨 Low-Stock At-a-Glance (≤ 2 Pcs)</span>
+        <label style="font-size:11px;font-weight:700;color:#475569;display:flex;align-items:center;gap:4px;">
+          <input type="checkbox" id="alertIncludeGodown" style="width:auto;" onchange="renderAlerts()"> Incl. Godown
+        </label>
+      </div>
+    </div>
+    <div id="alertsList"></div>
+  </div>
+
+  <!-- SECTION 5: PARTY LEDGER -->
+  <div id="sec-ledger" class="section">
+    <div id="ledgerOverview">
+      <div class="fy-bar">
+        <div class="fy-bar-top">
+          <label class="fy-lbl">📅 Financial Year (Apr–Mar)</label>
+          <select id="fySelectOverview" onchange="changeFY(this.value)"></select>
+        </div>
+        <div class="cf-toggle">
+          <span>Carry forward previous FY balance?</span>
+          <input type="checkbox" id="carryForwardChk" style="width:auto;" onchange="toggleCarryForward(this.checked)">
+        </div>
+      </div>
+
+      <div class="loc-tabs" style="grid-template-columns:1fr 1fr;margin-bottom:10px;">
+        <button class="loc-tab" id="subTabParties" onclick="setLedgerSubTab('parties')">🏪 Parties (<span id="cntParties">0</span>)</button>
+        <button class="loc-tab" id="subTabPending" onclick="setLedgerSubTab('pending')">📋 Pending Bills (<span id="cntPendingBills">0</span>)</button>
+      </div>
+
+      <div class="summary-strip">
+        <div class="stat-box">
+          <small id="lblFyPurchased">PURCHASED IN FY</small>
+          <strong id="totalFyPurchased">₹0</strong>
+        </div>
+        <div class="stat-box">
+          <small id="lblFyPending">PENDING DUES IN FY</small>
+          <strong id="totalFyPending" style="color:var(--danger);">₹0</strong>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW A: PARTIES LIST -->
+      <div id="ledgerPartiesSubView">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="partySearch" placeholder="Search party name..." oninput="renderLedger()">
+          <select id="partyDueFilter" onchange="renderLedger()">
+            <option value="all">Filter: All Parties</option>
+            <option value="pending">Pending Dues Only</option>
+            <option value="overdue">Overdue / Due ≤ 3 Days</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <button class="btn btn-primary btn-sm" onclick="openPartyModal()">+ Add Party / Supplier</button>
+          <button class="btn btn-outline btn-sm" onclick="downloadAllPartiesPDF()">📄 All Parties FY PDF</button>
+        </div>
+
+        <div id="partyList"></div>
+      </div>
+
+      <!-- SUB-VIEW B: ALL UNPAID & PARTIALLY PAID BILLS IN ONE PLACE -->
+      <div id="ledgerPendingSubView" style="display:none;">
+        <div class="grid-2" style="margin-bottom:10px;">
+          <input type="text" id="pendingBillSearch" placeholder="Search party or bill #..." oninput="renderLedger()">
+          <select id="pendingBillStatusFilter" onchange="renderLedger()">
+            <option value="all">All Pending (Red & Yellow)</option>
+            <option value="unpaid">🔴 Unpaid Only (Red)</option>
+            <option value="partial">🟡 Partially Paid (Yellow)</option>
+          </select>
+        </div>
+        <div id="allPendingBillsList"></div>
+      </div>
+    </div>
+
+    <!-- DEDICATED SINGLE PARTY DETAIL VIEW -->
+    <div id="partyDetailView" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="mattresses" onclick="switchTab('mattresses')">
+    <span class="ico">🛏️</span>Mattresses
+  </button>
+  <button class="nav-btn" data-tab="curtains" onclick="switchTab('curtains')">
+    <span class="ico">🪟</span>Curtains
+  </button>
+  <button class="nav-btn" data-tab="other" onclick="switchTab('other')">
+    <span class="ico">🧣</span>Blankets+
+  </button>
+  <button class="nav-btn" data-tab="alerts" onclick="switchTab('alerts')">
+    <span class="ico">🔔</span>Alerts
+    <span class="nav-badge" id="navAlertCount">0</span>
+  </button>
+  <button class="nav-btn" data-tab="ledger" onclick="switchTab('ledger')">
+    <span class="ico">📒</span>Ledger
+  </button>
+</nav>
+
+<!-- UNIFIED TOTAL STOCK MODAL -->
+<div class="modal-backdrop" id="totalStockModal">
+  <div class="modal" style="max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">📊 Complete Shop & Godown Stock</h3>
+      <button class="btn btn-success btn-xs" onclick="shareTotalStockWhatsApp()">📤 Share WhatsApp</button>
+    </div>
+
+    <div class="summary-strip-3" id="totalStockSummaryCards"></div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <input type="text" id="totalStockSearch" placeholder="Search any item across shop..." oninput="renderTotalStockModal()">
+      <select id="totalStockCatFilter" onchange="renderTotalStockModal()">
+        <option value="all">All Categories</option>
+        <option value="Mattress">Mattresses</option>
+        <option value="Curtain">Curtains</option>
+        <option value="Blanket+">Blankets & Other</option>
+      </select>
+    </div>
+
+    <div style="overflow-x:auto;max-height:50vh;border:1px solid var(--border);border-radius:10px;">
+      <table class="stock-table">
+        <thead>
+          <tr>
+            <th>Item & Details</th>
+            <th>Cat.</th>
+            <th>Shop</th>
+            <th>Godown</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="totalStockTableBody"></tbody>
+      </table>
+    </div>
+
+    <button class="btn btn-primary btn-block" style="margin-top:12px;" onclick="closeModal('totalStockModal')">Close</button>
+  </div>
+</div>
+
+<!-- WHATSAPP & PDF SHARE MODAL -->
+<div class="modal-backdrop" id="shareActionModal">
+  <div class="modal">
+    <h3 id="shareModalTitle">📤 Share / Export</h3>
+    <p id="shareModalDesc" style="font-size:12px;color:var(--muted);margin:0 0 10px;"></p>
+
+    <div id="sharePdfButtons" style="display:none;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <button class="btn btn-primary btn-block" id="btnSharePdfFile">📤 Share PDF File (WhatsApp / Drive)</button>
+      <button class="btn btn-success btn-block" id="btnDownloadPdfFile">⬇️ Download .PDF File</button>
+      <button class="btn btn-outline btn-block" id="btnPrintPdf">🖨️ Print / Save as PDF</button>
+    </div>
+
+    <div id="shareWaButtons" style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <a id="btnOpenWhatsAppUrl" href="#" target="_blank" rel="noopener" class="btn btn-success btn-block">📲 Open in WhatsApp</a>
+      <button class="btn btn-outline btn-block" id="btnCopyShareText">📋 Copy Text Message</button>
+    </div>
+
+    <textarea id="sharePreviewBox" rows="5" readonly style="font-size:11.5px;background:#f8fafc;margin-bottom:10px;"></textarea>
+    <button class="btn btn-outline btn-block" onclick="closeModal('shareActionModal')">Close</button>
+  </div>
+</div>
+
+<!-- GOOGLE DRIVE & BACKUP / RESTORE MODAL -->
+<div class="modal-backdrop" id="backupModal">
+  <div class="modal">
+    <h3>☁️ Google Drive & Backup Settings</h3>
+    <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+      Back up your entire stock, Financial Year ledger, and bill/payment photos directly to Google Drive or your phone:
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-success btn-block" onclick="oneTapGoogleDriveBackup()">☁️ One-Tap Backup to Google Drive</button>
+      <button class="btn btn-primary btn-block" onclick="downloadBackupFile()">⬇️ Download .JSON Backup File</button>
+      <button class="btn btn-outline btn-block" onclick="copyBackupText()">📋 Copy Backup Code to Clipboard</button>
+      <button class="btn btn-outline btn-sm btn-block" onclick="closeModal('backupModal');openAuditModal();">📋 View Stock Activity Log</button>
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px;">
+      <label style="font-size:11.5px;font-weight:800;color:var(--primary);display:block;margin-bottom:4px;">
+        Optional: Direct Google Drive API Client ID (for hosted https:// link)
+      </label>
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="gdriveClientIdInput" placeholder="e.g. 123456-abc.apps.googleusercontent.com" style="font-size:11.5px;">
+        <button class="btn btn-primary btn-xs" onclick="saveGDriveClientId()">Save</button>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted);margin-top:4px;">
+        Without a Client ID, tapping <strong>One-Tap Backup to Google Drive</strong> automatically opens your phone's Share sheet so you can tap <strong>Save to Drive</strong> immediately.
+      </div>
+    </div>
+
+    <div style="border-top:1px dashed var(--border);padding-top:12px;margin-bottom:12px;">
+      <label style="font-size:12px;font-weight:800;color:var(--primary);display:block;margin-bottom:6px;">Restore from Backup File or Pasted Code:</label>
+      <button class="btn btn-outline btn-sm btn-block" style="margin-bottom:8px;" onclick="document.getElementById('importFile').click()">📂 Select .JSON Backup File</button>
+      <input type="file" id="importFile" accept=".json,application/json,text/plain" style="display:none" onchange="importBackup(event)">
+      <textarea id="restorePasteBox" rows="3" placeholder="Or paste copied backup JSON code here..."></textarea>
+      <button class="btn btn-warning btn-sm btn-block" style="margin-top:6px;" onclick="restoreFromPastedText()">🔄 Restore Pasted Backup Code</button>
+    </div>
+
+    <button class="btn btn-outline btn-block" onclick="closeModal('backupModal')">Close</button>
+  </div>
+</div>
+
+<!-- MATTRESS MODAL -->
+<div class="modal-backdrop" id="mattressModal">
+  <div class="modal">
+    <h3 id="mModalTitle">Add Mattress</h3>
+    <input type="hidden" id="mEditId">
+    <div class="form-group">
+      <label>Model / Design Name *</label>
+      <input type="text" id="mName" placeholder="e.g. Sleepwell Ortho Plus">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Size</label>
+        <select id="mSize" onchange="toggleCustomMattressInputs()">
+          <option value="Single">Single</option>
+          <option value="Double" selected>Double</option>
+          <option value="Queen">Queen</option>
+          <option value="King">King</option>
+          <option value="Custom">Custom Size...</option>
+        </select>
+        <input type="text" id="mCustomSize" placeholder="e.g. 72x60 inch" style="display:none;margin-top:6px;">
+      </div>
+      <div class="form-group">
+        <label>Thickness</label>
+        <select id="mThick" onchange="toggleCustomMattressInputs()">
+          <option value="4 inch">4 inch</option>
+          <option value="5 inch">5 inch</option>
+          <option value="6 inch" selected>6 inch</option>
+          <option value="8 inch">8 inch</option>
+          <option value="10 inch">10 inch</option>
+          <option value="Custom">Custom Thickness...</option>
+        </select>
+        <input type="text" id="mCustomThick" placeholder="e.g. 7 inch" style="display:none;margin-top:6px;">
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Quality</label>
+        <select id="mQual">
+          <option value="Orthopedic">Orthopedic</option>
+          <option value="Foam">Foam</option>
+          <option value="Spring">Spring</option>
+          <option value="Coir">Coir</option>
+          <option value="Cotton">Cotton</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Pieces in Stock</label>
+        <input type="number" id="mPieces" min="0" value="4">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Storage Location</label>
+      <select id="mLoc">
+        <option value="shop">Active Shop</option>
+        <option value="godown">Godown / Shelf</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Photo (Optional)</label>
+      <input type="file" id="mPhoto" accept="image/*">
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('mattressModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMattress()">Save Mattress</button>
+    </div>
+  </div>
+</div>
+
+<!-- CURTAIN MODAL -->
+<div class="modal-backdrop" id="curtainModal">
+  <div class="modal">
+    <h3 id="cModalTitle">Add Curtain Design</h3>
+    <input type="hidden" id="cEditId">
+    <div class="form-group">
+      <label>Design Name / Code *</label>
+      <input type="text" id="cName" placeholder="e.g. Royal Jacquard Gold">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>7-Foot Pieces</label>
+        <input type="number" id="c7" min="0" value="8">
+      </div>
+      <div class="form-group">
+        <label>9-Foot Pieces</label>
+        <input type="number" id="c9" min="0" value="6">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Storage Location</label>
+      <select id="cLoc">
+        <option value="shop">Active Shop</option>
+        <option value="godown">Godown / Shelf</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Design Photo (Optional)</label>
+      <input type="file" id="cPhoto" accept="image/*">
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('curtainModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCurtain()">Save Curtain</button>
+    </div>
+  </div>
+</div>
+
+<!-- BLANKET / OTHER MODAL -->
+<div class="modal-backdrop" id="otherModal">
+  <div class="modal">
+    <h3 id="oModalTitle">Add Blanket / Other Item</h3>
+    <input type="hidden" id="oEditId">
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Category</label>
+        <select id="oCat">
+          <option value="Blanket">Blanket</option>
+          <option value="Bedsheet">Bedsheet</option>
+          <option value="Cover">Cover</option>
+          <option value="Pillow">Pillow</option>
+          <option value="Dohar / Quilt">Dohar / Quilt</option>
+          <option value="Rug / Carpet">Rug / Carpet</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Size</label>
+        <select id="oSize">
+          <option value="Single Bed">Single Bed</option>
+          <option value="Double Bed" selected>Double Bed</option>
+          <option value="King Size">King Size</option>
+          <option value="Standard">Standard</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Variety / Item Name *</label>
+      <input type="text" id="oName" placeholder="e.g. Cloudy Mink Winter Blanket">
+    </div>
+    <div class="form-group">
+      <label>Speciality / Features</label>
+      <input type="text" id="oSpec" placeholder="e.g. Super Soft, Double Ply, Embossed">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Price (₹)</label>
+        <input type="number" id="oPrice" min="0" placeholder="e.g. 1450">
+      </div>
+      <div class="form-group">
+        <label>Pieces in Stock</label>
+        <input type="number" id="oPieces" min="0" value="5">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Storage Location</label>
+      <select id="oLoc">
+        <option value="shop">Active Shop</option>
+        <option value="godown">Godown / Shelf</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Photo (Optional)</label>
+      <input type="file" id="oPhoto" accept="image/*">
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('otherModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveOther()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- PARTY ADD / EDIT MODAL -->
+<div class="modal-backdrop" id="partyModal">
+  <div class="modal">
+    <h3 id="pModalTitle">Add Party / Supplier</h3>
+    <input type="hidden" id="pEditId">
+    <div class="form-group">
+      <label>Party / Firm Name *</label>
+      <input type="text" id="pName" placeholder="e.g. Maruti Foam Sales">
+    </div>
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" id="pPhone" placeholder="e.g. 98390XXXXX">
+      </div>
+      <div class="form-group">
+        <label>Payment Due Date</label>
+        <input type="date" id="pDueDate">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('partyModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveParty()">Save Party</button>
+    </div>
+    <div id="pDeleteWrap" style="margin-top:10px;display:none;">
+      <button class="btn btn-danger btn-sm btn-block" onclick="confirmDeleteParty()">🗑️ Delete This Party</button>
+    </div>
+  </div>
+</div>
+
+<!-- BILL / PAYMENT ADD & EDIT MODAL -->
+<div class="modal-backdrop" id="txModal">
+  <div class="modal">
+    <h3 id="txModalTitle">Add Bill</h3>
+    <input type="hidden" id="txPartyId">
+    <input type="hidden" id="txEditId">
+    <input type="hidden" id="txType">
+    <input type="hidden" id="txLinkedBillId">
+
+    <div id="txBillLinkBanner" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:var(--primary);font-weight:700;"></div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input type="number" id="txAmount" min="1" placeholder="e.g. 15000">
+      </div>
+      <div class="form-group">
+        <label>Date (Sets Financial Year) *</label>
+        <input type="date" id="txDate">
+      </div>
+    </div>
+    <div class="form-group">
+      <label id="txRefLabel">Bill No. & Items Summary</label>
+      <input type="text" id="txNote" placeholder="e.g. Bill #408 - 20 Mink Blankets">
+    </div>
+    <div class="form-group">
+      <label>Update Next Payment Due Date (Optional)</label>
+      <input type="date" id="txNextDue">
+    </div>
+    <div class="form-group">
+      <label id="txPhotoLabel">Attach Bill / Payment Photo</label>
+      <input type="file" id="txPhoto" accept="image/*">
+      <div id="txExistingPhotoBox" style="display:none;margin-top:6px;align-items:center;gap:8px;">
+        <img id="txExistingPhotoImg" src="" style="width:44px;height:44px;border-radius:6px;object-fit:cover;border:1px solid #cbd5e1;">
+        <label style="font-size:11px;font-weight:700;color:var(--danger);display:flex;align-items:center;gap:4px;margin:0;">
+          <input type="checkbox" id="txRemovePhoto" style="width:auto;"> Remove existing photo
+        </label>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button class="btn btn-outline" onclick="closeModal('txModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTransaction()">Save Entry</button>
+    </div>
+    <div id="txDeleteWrap" style="margin-top:10px;display:none;">
+      <button class="btn btn-danger btn-sm btn-block" onclick="confirmDeleteTransaction()">🗑️ Delete This Entry</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM MODAL -->
+<div class="modal-backdrop" id="confirmModal" style="z-index:75;">
+  <div class="modal" style="max-width:360px;">
+    <h3 id="confirmTitle">Confirm Action</h3>
+    <p id="confirmMsg" style="font-size:13px;color:#334155;margin:0 0 14px;"></p>
+    <div class="grid-2">
+      <button class="btn btn-outline" onclick="closeModal('confirmModal')">Cancel</button>
+      <button class="btn btn-danger" id="confirmYesBtn">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- STOCK ACTIVITY LOG MODAL -->
+<div class="modal-backdrop" id="auditModal">
+  <div class="modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <h3 style="margin:0;">📋 Recent Stock Activity Log</h3>
+      <button class="btn btn-outline btn-xs" onclick="clearAuditLog()">Clear</button>
+    </div>
+    <div id="auditLogList"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:10px;" onclick="closeModal('auditModal')">Close</button>
+  </div>
+</div>
+
+<!-- ZOOM LIGHTBOX -->
+<div class="zoom-backdrop" id="zoomBox" onclick="this.classList.remove('open')">
+  <img id="zoomImg" src="" alt="Preview">
+</div>
+
+<!-- TOAST WITH UNDO -->
+<div class="toast" id="toast">
+  <span id="toastMsg">Updated</span>
+  <button class="btn btn-warning btn-sm" id="undoBtn" onclick="undoLast()">Undo</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'jai_devi_handloom_pro_v3';
+const LEGACY_KEYS = ['jai_devi_handloom_pro_v2', 'jai_devi_handloom_pro_v1', 'jai_devi_handloom_fy_v1'];
+let memoryFallbackStore = null;
+
+function safeGetItem(k) {
+  try { return window.localStorage.getItem(k); } catch (e) { return memoryFallbackStore; }
+}
+function safeSetItem(k, v) {
+  memoryFallbackStore = v;
+  try { window.localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+
+const defaultData = {
+  mattresses: [
+    { id: 'm1', name: 'Ortho Bonded Foam', size: 'Double', thickness: '6 inch', quality: 'Orthopedic', pieces: 5, location: 'shop', photo: '' },
+    { id: 'm2', name: 'Royal Pocket Spring', size: 'King', thickness: '8 inch', quality: 'Spring', pieces: 2, location: 'shop', photo: '' },
+    { id: 'm3', name: 'Classic Cotton Gadda', size: 'Single', thickness: '4 inch', quality: 'Cotton', pieces: 8, location: 'godown', photo: '' }
+  ],
+  curtains: [
+    { id: 'c1', name: 'Velvet Emboss Maroon', p7: 10, p9: 6, location: 'shop', photo: '' },
+    { id: 'c2', name: 'Jacquard Floral Beige', p7: 2, p9: 1, location: 'shop', photo: '' }
+  ],
+  other: [
+    { id: 'o1', category: 'Blanket', name: 'Cloudy Mink Floral', size: 'Double Bed', speciality: 'Super Soft, Heavy Winter', price: 1650, pieces: 4, location: 'shop', photo: '' },
+    { id: 'o2', category: 'Blanket', name: 'Polar Fleece Warm', size: 'Single Bed', speciality: 'Soft, Lightweight', price: 650, pieces: 12, location: 'godown', photo: '' },
+    { id: 'o3', category: 'Bedsheet', name: 'Jaipuri Cotton 100%', size: 'Double Bed', speciality: 'Fast Color + 2 Pillow Covers', price: 799, pieces: 1, location: 'shop', photo: '' }
+  ],
+  parties: [
+    {
+      id: 'p1',
+      name: 'Maruti Foam Sales',
+      phone: '9839011223',
+      dueDate: '2026-12-28',
+      txs: [
+        { id: 't1', type: 'bill', amount: 42000, date: '2026-11-12', note: 'Bill #204 - 12 Ortho Double Mattresses', photo: '' },
+        { id: 't2', type: 'payment', amount: 25000, date: '2026-12-05', note: 'NEFT Bank Transfer', billId: 't1', photo: '' },
+        { id: 't2b', type: 'bill', amount: 18500, date: '2026-12-18', note: 'Bill #289 - 6 King Foam Mattresses', photo: '' },
+        { id: 't3', type: 'bill', amount: 31500, date: '2027-05-18', note: 'Bill #519 - 9 King Spring Mattresses', photo: '' },
+        { id: 't4', type: 'payment', amount: 15000, date: '2027-06-02', note: 'UPI Payment', billId: 't3', photo: '' }
+      ]
+    },
+    {
+      id: 'p2',
+      name: 'Shree Balaji Handloom, Panipat',
+      phone: '9812044510',
+      dueDate: '2027-01-10',
+      txs: [
+        { id: 't5', type: 'bill', amount: 28500, date: '2026-12-10', note: 'Bill #112 - Winter Mink Blankets', photo: '' },
+        { id: 't6', type: 'payment', amount: 28500, date: '2026-12-16', note: 'UPI Full Settlement', billId: 't5', photo: '' }
+      ]
+    }
+  ],
+  auditLog: [
+    { id: 'l1', time: 'Today, 10:30 AM', text: 'Ortho Bonded Foam (Double): +1 pc added' },
+    { id: 'l2', time: 'Yesterday, 07:15 PM', text: 'Polar Fleece Warm moved to Godown / Shelf' }
+  ],
+  meta: {
+    lastBackup: '',
+    carryForward: false,
+    changesSinceBackup: 0,
+    gdriveClientId: ''
+  }
+};
+
+let state = loadState();
+let locFilter = { mattresses: 'shop', curtains: 'shop', other: 'shop' };
+let selectedFY = '2026-27';
+let ledgerSubTab = 'parties';
+let activePartyId = null;
+let partyTxSearch = '';
+let lastSnapshot = null;
+let toastTimer = null;
+
+function loadState() {
+  try {
+    let raw = safeGetItem(STORAGE_KEY);
+    if (!raw) {
+      for (let i = 0; i < LEGACY_KEYS.length; i++) {
+        raw = safeGetItem(LEGACY_KEYS[i]);
+        if (raw) break;
+      }
+    }
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      parsed.mattresses = parsed.mattresses || [];
+      parsed.curtains = parsed.curtains || [];
+      parsed.other = parsed.other || [];
+      parsed.parties = parsed.parties || [];
+      parsed.auditLog = parsed.auditLog || [];
+      parsed.meta = Object.assign({ lastBackup: '', carryForward: false, changesSinceBackup: 0, gdriveClientId: '' }, parsed.meta || {});
+      return parsed;
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(defaultData));
+}
+
+function logStockAction(text) {
+  state.auditLog = state.auditLog || [];
+  const now = new Date();
+  const stamp = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) + ', ' +
+                now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+  state.auditLog.unshift({ id: 'l_' + Date.now(), time: stamp, text });
+  if (state.auditLog.length > 60) state.auditLog.length = 60;
+}
+
+function saveState(msg, snapshot) {
+  if (snapshot) {
+    lastSnapshot = snapshot;
+    state.meta = state.meta || {};
+    state.meta.changesSinceBackup = (state.meta.changesSinceBackup || 0) + 1;
+  }
+  const ok = safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  if (!ok) {
+    showToast('Storage full! Save a backup to Drive & remove old photos.', false);
+  }
+  renderAll();
+  if (msg && ok) showToast(msg, !!snapshot);
+}
+
+function snapshotState() {
+  return JSON.stringify(state);
+}
+
+function showToast(msg, canUndo) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  document.getElementById('undoBtn').style.display = canUndo ? 'inline-flex' : 'none';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 4200);
+}
+
+function undoLast() {
+  if (!lastSnapshot) return;
+  state = JSON.parse(lastSnapshot);
+  lastSnapshot = null;
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  renderAll();
+  showToast('Last action undone', false);
+}
+
+function askConfirm(title, message, onConfirm) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMsg').textContent = message;
+  const yesBtn = document.getElementById('confirmYesBtn');
+  yesBtn.onclick = function() {
+    closeModal('confirmModal');
+    onConfirm();
+  };
+  document.getElementById('confirmModal').classList.add('open');
+}
+
+function updateStorageHealth() {
+  const raw = safeGetItem(STORAGE_KEY) || JSON.stringify(state);
+  const bytes = raw.length * 2;
+  const mb = (bytes / (1024 * 1024)).toFixed(2);
+  const pct = Math.min(100, Math.round((bytes / (5 * 1024 * 1024)) * 100));
+  const meter = document.getElementById('storageMeter');
+  meter.textContent = `💾 Storage: ${mb} MB / 5 MB (${pct}%)`;
+  meter.style.color = pct > 80 ? '#fca5a5' : '#cbd5e1';
+
+  const lastB = state.meta && state.meta.lastBackup;
+  const chg = (state.meta && state.meta.changesSinceBackup) || 0;
+  document.getElementById('lastBackupLabel').textContent = lastB ? `Drive Backup: ${lastB}` : 'Drive Backup: Not yet';
+
+  const banner = document.getElementById('backupBanner');
+  const bText = document.getElementById('backupBannerText');
+  if (!lastB) {
+    bText.textContent = '⚠️ Save a backup to Google Drive so your shop data & bill photos stay safe!';
+    banner.classList.add('show');
+  } else if (chg >= 5) {
+    bText.textContent = `⚠️ ${chg} new changes made since last backup (${lastB}). Save to Drive!`;
+    banner.classList.add('show');
+  } else {
+    const days = (Date.now() - new Date(lastB).getTime()) / 86400000;
+    bText.textContent = '⚠️ Weekly Google Drive backup due — save your shop data now!';
+    banner.classList.toggle('show', days >= 7);
+  }
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  if (tab === 'ledger') activePartyId = null;
+  renderAll();
+}
+
+/* UNIFIED TOTAL STOCK OVERVIEW */
+function computeUnifiedStockRows() {
+  const rows = [];
+  let mShop = 0, mGodown = 0;
+  state.mattresses.forEach(m => {
+    const isG = m.location === 'godown';
+    const s = isG ? 0 : Number(m.pieces || 0);
+    const g = isG ? Number(m.pieces || 0) : 0;
+    mShop += s; mGodown += g;
+    rows.push({
+      cat: 'Mattress',
+      name: m.name,
+      sub: `${m.size} • ${m.thickness} • ${m.quality}`,
+      shopText: `${s} pc`,
+      godownText: `${g} pc`,
+      totalText: `${s + g} pcs`,
+      low: (s + g) <= 2
+    });
+  });
+
+  let c7Total = 0, c9Total = 0;
+  state.curtains.forEach(c => {
+    const isG = c.location === 'godown';
+    const p7 = Number(c.p7 || 0);
+    const p9 = Number(c.p9 || 0);
+    c7Total += p7; c9Total += p9;
+    rows.push({
+      cat: 'Curtain',
+      name: c.name,
+      sub: 'Readymade Curtain Design',
+      shopText: isG ? '0' : `${p7}(7ft) / ${p9}(9ft)`,
+      godownText: isG ? `${p7}(7ft) / ${p9}(9ft)` : '0',
+      totalText: `${p7 + p9} pcs`,
+      low: p7 <= 2 || p9 <= 2
+    });
+  });
+
+  let oShop = 0, oGodown = 0;
+  state.other.forEach(o => {
+    const isG = o.location === 'godown';
+    const s = isG ? 0 : Number(o.pieces || 0);
+    const g = isG ? Number(o.pieces || 0) : 0;
+    oShop += s; oGodown += g;
+    rows.push({
+      cat: 'Blanket+',
+      name: o.name,
+      sub: `${o.category} • ${o.size}${o.price ? ' • ₹'+o.price : ''}`,
+      shopText: `${s} pc`,
+      godownText: `${g} pc`,
+      totalText: `${s + g} pcs`,
+      low: (s + g) <= 2
+    });
+  });
+
+  return {
+    rows,
+    mTotal: mShop + mGodown,
+    cTotal: c7Total + c9Total,
+    c7Total,
+    c9Total,
+    oTotal: oShop + oGodown,
+    grandTotal: mShop + mGodown + c7Total + c9Total + oShop + oGodown
+  };
+}
+
+function renderTotalStockStrip() {
+  const s = computeUnifiedStockRows();
+  document.getElementById('totalStockPills').innerHTML = `
+    <span>📦 Total: ${s.grandTotal}</span>
+    <span>🛏️ ${s.mTotal}</span>
+    <span>🪟 ${s.cTotal}</span>
+    <span>🧣 ${s.oTotal}</span>
+  `;
+}
+
+function openTotalStockModal() {
+  document.getElementById('totalStockSearch').value = '';
+  document.getElementById('totalStockCatFilter').value = 'all';
+  renderTotalStockModal();
+  document.getElementById('totalStockModal').classList.add('open');
+}
+
+function renderTotalStockModal() {
+  const s = computeUnifiedStockRows();
+  document.getElementById('totalStockSummaryCards').innerHTML = `
+    <div class="stat-box"><small>ALL ITEMS TOTAL</small><strong>${s.grandTotal} pcs</strong></div>
+    <div class="stat-box"><small>MATTRESS / BLANKET+</small><strong>${s.mTotal} / ${s.oTotal}</strong></div>
+    <div class="stat-box"><small>CURTAINS (7FT / 9FT)</small><strong>${s.c7Total} / ${s.c9Total}</strong></div>
+  `;
+
+  const q = (document.getElementById('totalStockSearch').value || '').trim().toLowerCase();
+  const cat = document.getElementById('totalStockCatFilter').value;
+  let filtered = s.rows;
+  if (cat !== 'all') filtered = filtered.filter(r => r.cat === cat);
+  if (q) filtered = filtered.filter(r => r.name.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q));
+
+  const tbody = document.getElementById('totalStockTableBody');
+  tbody.innerHTML = filtered.length ? filtered.map(r => `
+    <tr style="${r.low ? 'background:#fef2f2;' : ''}">
+      <td><strong>${esc(r.name)}</strong><br><span style="color:var(--muted);font-size:10.5px;">${esc(r.sub)}</span></td>
+      <td>${esc(r.cat)}</td>
+      <td>${esc(r.shopText)}</td>
+      <td>${esc(r.godownText)}</td>
+      <td><strong style="color:${r.low?'var(--danger)':'var(--primary)'};">${esc(r.totalText)}</strong></td>
+    </tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;padding:16px;color:var(--muted);">No items match filter.</td></tr>';
+}
+
+function shareTotalStockWhatsApp() {
+  const s = computeUnifiedStockRows();
+  const lines = [
+    '*Jai Devi Handloom — Complete Stock Summary*',
+    `Grand Total Stock: *${s.grandTotal} pcs* (Mattresses: ${s.mTotal}, Curtains: ${s.cTotal}, Blankets+: ${s.oTotal})`,
+    ''
+  ];
+  s.rows.forEach(r => lines.push(`• [${r.cat}] ${r.name} (${r.sub}): *${r.totalText}*`));
+  openShareModal('📤 Share Complete Stock on WhatsApp', 'Tap below to send your full shop + godown stock summary on WhatsApp:', lines.join('\n'), null);
+}
+
+/* WEBVIEW-SAFE WHATSAPP & PDF SHARE MODAL */
+function openShareModal(title, desc, textContent, pdfConfig) {
+  document.getElementById('shareModalTitle').textContent = title;
+  document.getElementById('shareModalDesc').textContent = desc;
+  document.getElementById('sharePreviewBox').value = textContent;
+
+  const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(textContent);
+  document.getElementById('btnOpenWhatsAppUrl').href = waUrl;
+  document.getElementById('btnCopyShareText').onclick = function() {
+    copyTextSafe(textContent, 'Message copied to clipboard!');
+  };
+
+  const pdfBox = document.getElementById('sharePdfButtons');
+  if (pdfConfig) {
+    pdfBox.style.display = 'flex';
+    document.getElementById('btnSharePdfFile').onclick = function() {
+      sharePdfBlob(pdfConfig.blob, pdfConfig.fileName, textContent);
+    };
+    document.getElementById('btnDownloadPdfFile').onclick = function() {
+      downloadBlobFile(pdfConfig.blob, pdfConfig.fileName, 'PDF downloaded!');
+    };
+    document.getElementById('btnPrintPdf').onclick = function() {
+      printStatementHtml(pdfConfig.printHtml);
+    };
+  } else {
+    pdfBox.style.display = 'none';
+  }
+
+  document.getElementById('shareActionModal').classList.add('open');
+}
+
+async function sharePdfBlob(blob, fileName, fallbackText) {
+  try {
+    const file = new File([blob], fileName, { type: 'application/pdf' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: fileName, text: fallbackText });
+      showToast('PDF shared!', false);
+      return;
+    }
+  } catch (e) {}
+  downloadBlobFile(blob, fileName, 'PDF file saved! Attach it in WhatsApp.');
+}
+
+function downloadBlobFile(blob, fileName, successMsg) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    showToast(successMsg, false);
+  } catch (e) {
+    showToast('Use Print / Save as PDF or WhatsApp text below.', false);
+  }
+}
+
+function printStatementHtml(htmlBody) {
+  const w = window.open('', '_blank');
+  if (!w) {
+    showToast('Pop-up blocked — use Download .PDF button instead.', false);
+    return;
+  }
+  w.document.write(htmlBody);
+  w.document.close();
+  w.focus();
+  setTimeout(() => { w.print(); }, 300);
+}
+
+/* PURE OFFLINE MULTI-LINE PDF GENERATOR */
+function buildOfflinePdfBlob(titleLine, subLine, bodyLines) {
+  function pdfEsc(str) {
+    return String(str || '')
+      .replace(/₹/g, 'Rs.')
+      .replace(/[^\x20-\x7E]/g, ' ')
+      .replace(/\\/g, '\\\\')
+      .replace(/\(/g, '\\(')
+      .replace(/\)/g, '\\)');
+  }
+
+  const linesPerPage = 44;
+  const pages = [];
+  for (let i = 0; i < bodyLines.length; i += linesPerPage) {
+    pages.push(bodyLines.slice(i, i + linesPerPage));
+  }
+  if (!pages.length) pages.push(['No entries in this Financial Year.']);
+
+  const objects = [];
+  function addObj(content) {
+    objects.push(content);
+    return objects.length;
+  }
+
+  const fontBoldId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>');
+  const fontRegId = addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>');
+  const pagesObjId = addObj('');
+  const pageIds = [];
+
+  pages.forEach((pLines, pageIdx) => {
+    let stream = 'BT\n';
+    stream += `/F1 15 Tf 42 795 Td (${pdfEsc(titleLine)}) Tj\n`;
+    stream += `/F2 10 Tf 0 -16 Td (${pdfEsc(subLine + '  |  Page ' + (pageIdx + 1) + ' of ' + pages.length)}) Tj\n`;
+    stream += '0 -14 Td (--------------------------------------------------------------------------------------) Tj\n';
+    pLines.forEach(line => {
+      stream += `/F2 9.5 Tf 0 -15 Td (${pdfEsc(line)}) Tj\n`;
+    });
+    stream += 'ET';
+
+    const contentId = addObj(`<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`);
+    const pageId = addObj(
+      `<< /Type /Page /Parent ${pagesObjId} 0 R /MediaBox [0 0 595 842] ` +
+      `/Resources << /Font << /F1 ${fontBoldId} 0 R /F2 ${fontRegId} 0 R >> >> ` +
+      `/Contents ${contentId} 0 R >>`
+    );
+    pageIds.push(pageId);
+  });
+
+  objects[pagesObjId - 1] = `<< /Type /Pages /Kids [${pageIds.map(id => id + ' 0 R').join(' ')}] /Count ${pageIds.length} >>`;
+  const catalogId = addObj(`<< /Type /Catalog /Pages ${pagesObjId} 0 R >>`);
+
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  objects.forEach((obj, idx) => {
+    offsets.push(pdf.length);
+    pdf += `${idx + 1} 0 obj\n${obj}\nendobj\n`;
+  });
+  const xrefStart = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n`;
+  pdf += '0000000000 65535 f \n';
+  for (let i = 1; i < offsets.length; i++) {
+    pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  }
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root ${catalogId} 0 R >>\nstartxref\n${xrefStart}\n%%EOF`;
+
+  return new Blob([pdf], { type: 'application/pdf' });
+}
+
+/* INDIAN FINANCIAL YEAR HELPER (Apr 1 to Mar 31) */
+function getFYFromDate(dateStr) {
+  if (!dateStr || dateStr.length < 7) return '2026-27';
+  const parts = dateStr.split('-');
+  const y = parseInt(parts[0], 10);
+  const m = parseInt(parts[1], 10);
+  const startY = m >= 4 ? y : y - 1;
+  const endShort = String((startY + 1) % 100).padStart(2, '0');
+  return `${startY}-${endShort}`;
+}
+
+function getAllFinancialYears() {
+  const fySet = new Set(['2025-26', '2026-27', '2027-28', '2028-29']);
+  (state.parties || []).forEach(p => {
+    (p.txs || []).forEach(t => {
+      if (t.date) fySet.add(getFYFromDate(t.date));
+    });
+  });
+  return Array.from(fySet).sort();
+}
+
+function changeFY(fy) {
+  selectedFY = fy;
+  partyTxSearch = '';
+  renderLedger();
+}
+
+function toggleCarryForward(checked) {
+  state.meta = state.meta || {};
+  state.meta.carryForward = checked;
+  saveState(checked ? 'Previous FY carry-forward ON' : 'Strict single-FY view ON');
+}
+
+function getPartyFYStats(party, fy) {
+  const allTxs = party.txs || [];
+  const txs = allTxs.filter(t => getFYFromDate(t.date) === fy);
+  const sortedAsc = txs.slice().sort((a,b) => (a.date || '').localeCompare(b.date || ''));
+
+  const bills = [];
+  const directPaidMap = {};
+  let unlinkedPayments = 0;
+
+  sortedAsc.forEach(t => {
+    const amt = Number(t.amount || 0);
+    if (t.type === 'bill') {
+      bills.push({ ...t, amount: amt, paidAmt: 0, remainingAmt: amt, status: 'unpaid' });
+    } else if (t.type === 'payment') {
+      if (t.billId) {
+        directPaidMap[t.billId] = (directPaidMap[t.billId] || 0) + amt;
+      } else {
+        unlinkedPayments += amt;
+      }
+    }
+  });
+
+  bills.forEach(b => {
+    const direct = Math.min(b.amount, directPaidMap[b.id] || 0);
+    b.paidAmt += direct;
+    b.remainingAmt = Math.max(0, b.amount - b.paidAmt);
+  });
+
+  let pool = unlinkedPayments;
+  bills.forEach(b => {
+    if (pool > 0 && b.remainingAmt > 0) {
+      const alloc = Math.min(b.remainingAmt, pool);
+      b.paidAmt += alloc;
+      b.remainingAmt -= alloc;
+      pool -= alloc;
+    }
+    if (b.remainingAmt === 0 && b.amount > 0) b.status = 'paid';
+    else if (b.paidAmt > 0) b.status = 'partial';
+    else b.status = 'unpaid';
+  });
+
+  const billStatusMap = {};
+  bills.forEach(b => { billStatusMap[b.id] = b; });
+
+  let billed = 0;
+  let paid = 0;
+  txs.forEach(t => {
+    if (t.type === 'bill') billed += Number(t.amount || 0);
+    else paid += Number(t.amount || 0);
+  });
+
+  let opening = 0;
+  if (state.meta && state.meta.carryForward) {
+    const startYear = parseInt(fy.split('-')[0], 10);
+    const fyStartStr = `${startYear}-04-01`;
+    allTxs.forEach(t => {
+      if (t.date && t.date < fyStartStr) {
+        if (t.type === 'bill') opening += Number(t.amount || 0);
+        else opening -= Number(t.amount || 0);
+      }
+    });
+  }
+
+  return {
+    txs: txs.slice().sort((a,b) => (b.date || '').localeCompare(a.date || '')),
+    bills,
+    billStatusMap,
+    opening,
+    billed,
+    paid,
+    due: opening + billed - paid
+  };
+}
+
+function getAllPendingBillsForFY(fy) {
+  const pending = [];
+  (state.parties || []).forEach(p => {
+    const st = getPartyFYStats(p, fy);
+    st.bills.forEach(b => {
+      if (b.status === 'unpaid' || b.status === 'partial') {
+        pending.push({
+          ...b,
+          partyId: p.id,
+          partyName: p.name,
+          partyDueDate: p.dueDate || ''
+        });
+      }
+    });
+  });
+  return pending.sort((a,b) => (b.date || '').localeCompare(a.date || ''));
+}
+
+function renderLocTabs(sectionKey, items) {
+  const shopCnt = items.filter(i => i.location !== 'godown').length;
+  const godownCnt = items.filter(i => i.location === 'godown').length;
+  const cur = locFilter[sectionKey];
+  document.getElementById('loc-' + sectionKey).innerHTML = `
+    <button class="loc-tab ${cur==='shop'?'active':''}" onclick="setLocFilter('${sectionKey}','shop')">🏪 Shop (${shopCnt})</button>
+    <button class="loc-tab ${cur==='godown'?'active':''}" onclick="setLocFilter('${sectionKey}','godown')">📦 Godown (${godownCnt})</button>
+    <button class="loc-tab ${cur==='all'?'active':''}" onclick="setLocFilter('${sectionKey}','all')">All (${items.length})</button>
+  `;
+}
+
+function setLocFilter(sectionKey, val) {
+  locFilter[sectionKey] = val;
+  renderAll();
+}
+
+function filterByLoc(items, sectionKey) {
+  const loc = locFilter[sectionKey];
+  if (loc === 'shop') return items.filter(i => i.location !== 'godown');
+  if (loc === 'godown') return items.filter(i => i.location === 'godown');
+  return items;
+}
+
+function toggleLocation(type, id) {
+  const snap = snapshotState();
+  const item = state[type].find(i => i.id === id);
+  if (!item) return;
+  item.location = item.location === 'godown' ? 'shop' : 'godown';
+  const msg = `${item.name} moved to ${item.location === 'godown' ? 'Godown / Shelf' : 'Active Shop'}`;
+  logStockAction(msg);
+  saveState(msg, snap);
+}
+
+function readImageFile(inputEl) {
+  return new Promise(resolve => {
+    const file = inputEl.files && inputEl.files[0];
+    if (!file) return resolve('');
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 560;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.68));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function zoomPhoto(src) {
+  if (!src) return;
+  document.getElementById('zoomImg').src = src;
+  document.getElementById('zoomBox').classList.add('open');
+}
+
+function copyTextSafe(text, successMsg) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast(successMsg, false);
+    }).catch(() => fallbackTextareaCopy(text, successMsg));
+  } else {
+    fallbackTextareaCopy(text, successMsg);
+  }
+}
+
+function fallbackTextareaCopy(text, successMsg) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try {
+    document.execCommand('copy');
+    showToast(successMsg, false);
+  } catch (e) {
+    showToast('Select text manually to copy.', false);
+  }
+  document.body.removeChild(ta);
+}
+
+function shareStockSummary(section) {
+  let lines = ['*Jai Devi Handloom — Available Shop Stock*'];
+  if (section === 'mattresses') {
+    const items = state.mattresses.filter(m => m.location !== 'godown' && m.pieces > 0);
+    if (!items.length) return showToast('No active mattress stock to share', false);
+    items.forEach(m => lines.push(`• ${m.name} (${m.size}, ${m.thickness}, ${m.quality}): ${m.pieces} pcs`));
+  } else if (section === 'curtains') {
+    const items = state.curtains.filter(c => c.location !== 'godown' && (c.p7 > 0 || c.p9 > 0));
+    if (!items.length) return showToast('No active curtain stock to share', false);
+    items.forEach(c => lines.push(`• ${c.name}: ${c.p7} pcs (7ft), ${c.p9} pcs (9ft)`));
+  } else {
+    const items = state.other.filter(o => o.location !== 'godown' && o.pieces > 0);
+    if (!items.length) return showToast('No active stock to share', false);
+    items.forEach(o => lines.push(`• ${o.name} [${o.category}, ${o.size}]${o.price ? ' ₹'+o.price : ''}: ${o.pieces} pcs`));
+  }
+  openShareModal('📤 Share Stock on WhatsApp', 'Send your available shop stock list directly to WhatsApp:', lines.join('\n'), null);
+}
+
+/* MATTRESSES */
+function populateMattressFilterDropdowns() {
+  const curSize = document.getElementById('mFilterSize').value;
+  const curThick = document.getElementById('mFilterThick').value;
+  const sizes = Array.from(new Set(['Single', 'Double', 'Queen', 'King', ...state.mattresses.map(m => m.size)]));
+  const thicks = Array.from(new Set(['4 inch', '5 inch', '6 inch', '8 inch', '10 inch', ...state.mattresses.map(m => m.thickness)]));
+
+  document.getElementById('mFilterSize').innerHTML = '<option value="">All Sizes</option>' +
+    sizes.map(s => `<option value="${esc(s)}" ${s===curSize?'selected':''}>${esc(s)}</option>`).join('');
+  document.getElementById('mFilterThick').innerHTML = '<option value="">All Thickness</option>' +
+    thicks.map(t => `<option value="${esc(t)}" ${t===curThick?'selected':''}>${esc(t)}</option>`).join('');
+}
+
+function resetMattressFilters() {
+  document.getElementById('mSearch').value = '';
+  document.getElementById('mSort').value = 'newest';
+  document.getElementById('mFilterSize').value = '';
+  document.getElementById('mFilterThick').value = '';
+  document.getElementById('mFilterQual').value = '';
+  renderMattresses();
+}
+
+function renderMattresses() {
+  populateMattressFilterDropdowns();
+  renderLocTabs('mattresses', state.mattresses);
+  let list = filterByLoc([...state.mattresses], 'mattresses');
+  const q = document.getElementById('mSearch').value.trim().toLowerCase();
+  const fSize = document.getElementById('mFilterSize').value;
+  const fThick = document.getElementById('mFilterThick').value;
+  const fQual = document.getElementById('mFilterQual').value;
+  const sort = document.getElementById('mSort').value;
+
+  if (q) list = list.filter(i => i.name.toLowerCase().includes(q));
+  if (fSize) list = list.filter(i => i.size === fSize);
+  if (fThick) list = list.filter(i => i.thickness === fThick);
+  if (fQual) list = list.filter(i => i.quality === fQual);
+
+  if (sort === 'piecesDesc') list.sort((a,b) => b.pieces - a.pieces);
+  else if (sort === 'piecesAsc') list.sort((a,b) => a.pieces - b.pieces);
+  else if (sort === 'size') list.sort((a,b) => a.size.localeCompare(b.size));
+  else if (sort === 'thickness') list.sort((a,b) => (parseFloat(a.thickness)||0) - (parseFloat(b.thickness)||0));
+  else if (sort === 'quality') list.sort((a,b) => a.quality.localeCompare(b.quality));
+
+  const el = document.getElementById('mattressList');
+  if (!list.length) { el.innerHTML = '<div class="empty">No mattresses match your filter.</div>'; return; }
+
+  el.innerHTML = list.map(m => `
+    <div class="item-card ${m.location==='godown'?'is-godown':''} ${m.pieces<=2?'is-low':''}">
+      <div class="card-top">
+        ${m.photo ? `<img class="thumb" src="${m.photo}" onclick="zoomPhoto('${m.photo}')">` : `<div class="thumb">🛏️</div>`}
+        <div class="card-info">
+          <div class="card-title">${esc(m.name)}</div>
+          <div class="badges">
+            <span class="badge">${esc(m.size)}</span>
+            <span class="badge thick">${esc(m.thickness)}</span>
+            <span class="badge qual">${esc(m.quality)}</span>
+            ${m.location==='godown' ? '<span class="badge godown">📦 Godown</span>' : ''}
+            ${m.pieces<=2 ? `<span class="badge low">Low: ${m.pieces} left</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="stock-row">
+        <div class="pieces-display">Stock: <span style="color:${m.pieces<=2?'var(--danger)':'var(--primary)'}">${m.pieces} pcs</span></div>
+        <div class="card-actions">
+          <button class="btn btn-danger btn-sm" onclick="adjMattress('${m.id}', -1)">-1 Sold</button>
+          <button class="btn btn-success btn-sm" onclick="adjMattress('${m.id}', 1)">+1 Add</button>
+          <button class="btn btn-godown btn-sm" onclick="toggleLocation('mattresses','${m.id}')">${m.location==='godown'?'To Shop':'Godown'}</button>
+          <button class="btn btn-outline btn-sm" onclick="openMattressModal('${m.id}')">Edit</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function adjMattress(id, delta) {
+  const m = state.mattresses.find(x => x.id === id);
+  if (!m || m.pieces + delta < 0) return;
+  const snap = snapshotState();
+  m.pieces += delta;
+  const msg = `${m.name} (${m.size}): ${delta > 0 ? '+1 added' : '-1 sold'} → ${m.pieces} pcs`;
+  logStockAction(msg);
+  saveState(msg, snap);
+}
+
+function toggleCustomMattressInputs() {
+  document.getElementById('mCustomSize').style.display = document.getElementById('mSize').value === 'Custom' ? 'block' : 'none';
+  document.getElementById('mCustomThick').style.display = document.getElementById('mThick').value === 'Custom' ? 'block' : 'none';
+}
+
+function openMattressModal(id) {
+  const m = id ? state.mattresses.find(x => x.id === id) : null;
+  document.getElementById('mModalTitle').textContent = m ? 'Edit Mattress' : 'Add Mattress';
+  document.getElementById('mEditId').value = m ? m.id : '';
+  document.getElementById('mName').value = m ? m.name : '';
+
+  const stdSizes = ['Single', 'Double', 'Queen', 'King'];
+  if (m && !stdSizes.includes(m.size)) {
+    document.getElementById('mSize').value = 'Custom';
+    document.getElementById('mCustomSize').value = m.size;
+  } else {
+    document.getElementById('mSize').value = m ? m.size : 'Double';
+    document.getElementById('mCustomSize').value = '';
+  }
+
+  const stdThicks = ['4 inch', '5 inch', '6 inch', '8 inch', '10 inch'];
+  if (m && !stdThicks.includes(m.thickness)) {
+    document.getElementById('mThick').value = 'Custom';
+    document.getElementById('mCustomThick').value = m.thickness;
+  } else {
+    document.getElementById('mThick').value = m ? m.thickness : '6 inch';
+    document.getElementById('mCustomThick').value = '';
+  }
+
+  toggleCustomMattressInputs();
+  document.getElementById('mQual').value = m ? m.quality : 'Orthopedic';
+  document.getElementById('mPieces').value = m ? m.pieces : 4;
+  document.getElementById('mLoc').value = m ? (m.location || 'shop') : 'shop';
+  document.getElementById('mPhoto').value = '';
+  document.getElementById('mattressModal').classList.add('open');
+}
+
+async function saveMattress() {
+  const name = document.getElementById('mName').value.trim();
+  if (!name) return showToast('Please enter mattress model/design name', false);
+  const sizeVal = document.getElementById('mSize').value === 'Custom'
+    ? (document.getElementById('mCustomSize').value.trim() || 'Custom')
+    : document.getElementById('mSize').value;
+  const thickVal = document.getElementById('mThick').value === 'Custom'
+    ? (document.getElementById('mCustomThick').value.trim() || 'Custom')
+    : document.getElementById('mThick').value;
+
+  const id = document.getElementById('mEditId').value;
+  const photo = await readImageFile(document.getElementById('mPhoto'));
+  const snap = snapshotState();
+  const payload = {
+    id: id || 'm_' + Date.now(),
+    name,
+    size: sizeVal,
+    thickness: thickVal,
+    quality: document.getElementById('mQual').value,
+    pieces: Math.max(0, parseInt(document.getElementById('mPieces').value || '0', 10)),
+    location: document.getElementById('mLoc').value,
+    photo
+  };
+  if (id) {
+    const idx = state.mattresses.findIndex(x => x.id === id);
+    if (!photo) payload.photo = state.mattresses[idx].photo;
+    state.mattresses[idx] = payload;
+  } else {
+    state.mattresses.unshift(payload);
+    logStockAction(`Added mattress: ${name} (${sizeVal}, ${thickVal}) - ${payload.pieces} pcs`);
+  }
+  closeModal('mattressModal');
+  saveState('Mattress saved', snap);
+}
+
+/* CURTAINS */
+function clearBulkDemand() {
+  document.getElementById('req7').value = '';
+  document.getElementById('req9').value = '';
+  renderCurtains();
+}
+
+function renderCurtains() {
+  renderLocTabs('curtains', state.curtains);
+  let list = filterByLoc([...state.curtains], 'curtains');
+  const r7 = parseInt(document.getElementById('req7').value || '0', 10);
+  const r9 = parseInt(document.getElementById('req9').value || '0', 10);
+  const hasDemand = r7 > 0 || r9 > 0;
+
+  if (hasDemand) {
+    list.sort((a,b) => {
+      const aOk = a.p7 >= r7 && a.p9 >= r9 ? 1 : 0;
+      const bOk = b.p7 >= r7 && b.p9 >= r9 ? 1 : 0;
+      return bOk - aOk;
+    });
+  }
+
+  const el = document.getElementById('curtainList');
+  if (!list.length) { el.innerHTML = '<div class="empty">No curtain designs in this view.</div>'; return; }
+
+  el.innerHTML = list.map(c => {
+    const exactMatch = hasDemand && c.p7 >= r7 && c.p9 >= r9;
+    const isLow = c.p7 <= 2 || c.p9 <= 2;
+    return `
+      <div class="item-card ${c.location==='godown'?'is-godown':''} ${isLow?'is-low':''}">
+        <div class="card-top">
+          ${c.photo ? `<img class="thumb" src="${c.photo}" onclick="zoomPhoto('${c.photo}')">` : `<div class="thumb">🪟</div>`}
+          <div class="card-info">
+            <div class="card-title">${esc(c.name)}</div>
+            <div class="badges">
+              <span class="badge ${c.p7<=2?'low':''}">7-Foot: ${c.p7} pcs</span>
+              <span class="badge ${c.p9<=2?'low':''}">9-Foot: ${c.p9} pcs</span>
+              ${c.location==='godown' ? '<span class="badge godown">📦 Godown</span>' : ''}
+              ${exactMatch ? '<span class="badge thick">✅ Bulk Match</span>' : ''}
+            </div>
+          </div>
+        </div>
+        ${exactMatch ? `<div style="margin-top:8px;"><button class="btn btn-success btn-sm btn-block" onclick="sellBulkCurtain('${c.id}',${r7},${r9})">⚡ Sell Bulk Order (${r7}×7ft + ${r9}×9ft)</button></div>` : ''}
+        <div class="stock-row">
+          <div class="card-actions">
+            <button class="btn btn-danger btn-sm" onclick="adjCurtain('${c.id}','p7',-1)">-1 (7ft)</button>
+            <button class="btn btn-success btn-sm" onclick="adjCurtain('${c.id}','p7',1)">+1 (7ft)</button>
+            <button class="btn btn-danger btn-sm" onclick="adjCurtain('${c.id}','p9',-1)">-1 (9ft)</button>
+            <button class="btn btn-success btn-sm" onclick="adjCurtain('${c.id}','p9',1)">+1 (9ft)</button>
+          </div>
+          <div class="card-actions">
+            <button class="btn btn-godown btn-sm" onclick="toggleLocation('curtains','${c.id}')">${c.location==='godown'?'To Shop':'Godown'}</button>
+            <button class="btn btn-outline btn-sm" onclick="openCurtainModal('${c.id}')">Edit</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function adjCurtain(id, key, delta) {
+  const c = state.curtains.find(x => x.id === id);
+  if (!c || c[key] + delta < 0) return;
+  const snap = snapshotState();
+  c[key] += delta;
+  const msg = `${c.name} (${key==='p7'?'7ft':'9ft'}): ${delta>0?'+1':'-1'} → ${c[key]} pcs`;
+  logStockAction(msg);
+  saveState(msg, snap);
+}
+
+function sellBulkCurtain(id, r7, r9) {
+  const c = state.curtains.find(x => x.id === id);
+  if (!c || c.p7 < r7 || c.p9 < r9) return;
+  const snap = snapshotState();
+  c.p7 -= r7;
+  c.p9 -= r9;
+  const msg = `Bulk sold ${r7}×7ft & ${r9}×9ft of ${c.name}`;
+  logStockAction(msg);
+  saveState(msg, snap);
+}
+
+function openCurtainModal(id) {
+  const c = id ? state.curtains.find(x => x.id === id) : null;
+  document.getElementById('cModalTitle').textContent = c ? 'Edit Curtain Design' : 'Add Curtain Design';
+  document.getElementById('cEditId').value = c ? c.id : '';
+  document.getElementById('cName').value = c ? c.name : '';
+  document.getElementById('c7').value = c ? c.p7 : 8;
+  document.getElementById('c9').value = c ? c.p9 : 6;
+  document.getElementById('cLoc').value = c ? (c.location || 'shop') : 'shop';
+  document.getElementById('cPhoto').value = '';
+  document.getElementById('curtainModal').classList.add('open');
+}
+
+async function saveCurtain() {
+  const name = document.getElementById('cName').value.trim();
+  if (!name) return showToast('Please enter curtain design name', false);
+  const id = document.getElementById('cEditId').value;
+  const photo = await readImageFile(document.getElementById('cPhoto'));
+  const snap = snapshotState();
+  const payload = {
+    id: id || 'c_' + Date.now(),
+    name,
+    p7: Math.max(0, parseInt(document.getElementById('c7').value || '0', 10)),
+    p9: Math.max(0, parseInt(document.getElementById('c9').value || '0', 10)),
+    location: document.getElementById('cLoc').value,
+    photo
+  };
+  if (id) {
+    const idx = state.curtains.findIndex(x => x.id === id);
+    if (!photo) payload.photo = state.curtains[idx].photo;
+    state.curtains[idx] = payload;
+  } else {
+    state.curtains.unshift(payload);
+    logStockAction(`Added curtain: ${name} (${payload.p7}×7ft, ${payload.p9}×9ft)`);
+  }
+  closeModal('curtainModal');
+  saveState('Curtain saved', snap);
+}
+
+/* BLANKETS & OTHER */
+function resetOtherFilters() {
+  document.getElementById('oSearch').value = '';
+  document.getElementById('oSort').value = 'newest';
+  document.getElementById('oFilterCat').value = '';
+  document.getElementById('oFilterSize').value = '';
+  renderOther();
+}
+
+function renderOther() {
+  renderLocTabs('other', state.other);
+  let list = filterByLoc([...state.other], 'other');
+  const q = document.getElementById('oSearch').value.trim().toLowerCase();
+  const fCat = document.getElementById('oFilterCat').value;
+  const fSize = document.getElementById('oFilterSize').value;
+  const sort = document.getElementById('oSort').value;
+
+  if (q) list = list.filter(i => i.name.toLowerCase().includes(q) || (i.speciality||'').toLowerCase().includes(q));
+  if (fCat) list = list.filter(i => i.category === fCat);
+  if (fSize) list = list.filter(i => i.size === fSize);
+
+  if (sort === 'piecesDesc') list.sort((a,b) => b.pieces - a.pieces);
+  else if (sort === 'piecesAsc') list.sort((a,b) => a.pieces - b.pieces);
+  else if (sort === 'priceAsc') list.sort((a,b) => (a.price||0) - (b.price||0));
+  else if (sort === 'priceDesc') list.sort((a,b) => (b.price||0) - (a.price||0));
+  else if (sort === 'size') list.sort((a,b) => a.size.localeCompare(b.size));
+
+  const el = document.getElementById('otherList');
+  if (!list.length) { el.innerHTML = '<div class="empty">No items match your filter.</div>'; return; }
+
+  el.innerHTML = list.map(o => `
+    <div class="item-card ${o.location==='godown'?'is-godown':''} ${o.pieces<=2?'is-low':''}">
+      <div class="card-top">
+        ${o.photo ? `<img class="thumb" src="${o.photo}" onclick="zoomPhoto('${o.photo}')">` : `<div class="thumb">🧣</div>`}
+        <div class="card-info">
+          <div class="card-title">${esc(o.name)}</div>
+          <div class="badges">
+            <span class="badge">${esc(o.category)}</span>
+            <span class="badge qual">${esc(o.size)}</span>
+            ${o.price ? `<span class="badge price">₹${o.price}</span>` : ''}
+            ${o.location==='godown' ? '<span class="badge godown">📦 Godown</span>' : ''}
+            ${o.pieces<=2 ? `<span class="badge low">Low: ${o.pieces} left</span>` : ''}
+          </div>
+          ${o.speciality ? `<div style="font-size:12px;color:#475569;">✨ ${esc(o.speciality)}</div>` : ''}
+        </div>
+      </div>
+      <div class="stock-row">
+        <div class="pieces-display">Stock: <span style="color:${o.pieces<=2?'var(--danger)':'var(--primary)'}">${o.pieces} pcs</span></div>
+        <div class="card-actions">
+          <button class="btn btn-danger btn-sm" onclick="adjOther('${o.id}', -1)">-1 Sold</button>
+          <button class="btn btn-success btn-sm" onclick="adjOther('${o.id}', 1)">+1 Add</button>
+          <button class="btn btn-godown btn-sm" onclick="toggleLocation('other','${o.id}')">${o.location==='godown'?'To Shop':'Godown'}</button>
+          <button class="btn btn-outline btn-sm" onclick="openOtherModal('${o.id}')">Edit</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function adjOther(id, delta) {
+  const o = state.other.find(x => x.id === id);
+  if (!o || o.pieces + delta < 0) return;
+  const snap = snapshotState();
+  o.pieces += delta;
+  const msg = `${o.name}: ${delta > 0 ? '+1 added' : '-1 sold'} → ${o.pieces} pcs`;
+  logStockAction(msg);
+  saveState(msg, snap);
+}
+
+function openOtherModal(id) {
+  const o = id ? state.other.find(x => x.id === id) : null;
+  document.getElementById('oModalTitle').textContent = o ? 'Edit Item' : 'Add Blanket / Other Item';
+  document.getElementById('oEditId').value = o ? o.id : '';
+  document.getElementById('oCat').value = o ? o.category : 'Blanket';
+  document.getElementById('oSize').value = o ? o.size : 'Double Bed';
+  document.getElementById('oName').value = o ? o.name : '';
+  document.getElementById('oSpec').value = o ? (o.speciality || '') : '';
+  document.getElementById('oPrice').value = o ? (o.price || '') : '';
+  document.getElementById('oPieces').value = o ? o.pieces : 5;
+  document.getElementById('oLoc').value = o ? (o.location || 'shop') : 'shop';
+  document.getElementById('oPhoto').value = '';
+  document.getElementById('otherModal').classList.add('open');
+}
+
+async function saveOther() {
+  const name = document.getElementById('oName').value.trim();
+  if (!name) return showToast('Please enter variety / item name', false);
+  const id = document.getElementById('oEditId').value;
+  const photo = await readImageFile(document.getElementById('oPhoto'));
+  const snap = snapshotState();
+  const payload = {
+    id: id || 'o_' + Date.now(),
+    category: document.getElementById('oCat').value,
+    size: document.getElementById('oSize').value,
+    name,
+    speciality: document.getElementById('oSpec').value.trim(),
+    price: parseFloat(document.getElementById('oPrice').value || '0') || 0,
+    pieces: Math.max(0, parseInt(document.getElementById('oPieces').value || '0', 10)),
+    location: document.getElementById('oLoc').value,
+    photo
+  };
+  if (id) {
+    const idx = state.other.findIndex(x => x.id === id);
+    if (!photo) payload.photo = state.other[idx].photo;
+    state.other[idx] = payload;
+  } else {
+    state.other.unshift(payload);
+    logStockAction(`Added ${payload.category}: ${name} - ${payload.pieces} pcs`);
+  }
+  closeModal('otherModal');
+  saveState('Item saved', snap);
+}
+
+/* COMPACT ALERTS */
+function getLowStockItems(includeGodown) {
+  const alerts = [];
+  state.mattresses.forEach(m => {
+    if (!includeGodown && m.location === 'godown') return;
+    if (m.pieces <= 2) alerts.push({ type: 'mattresses', id: m.id, name: m.name, meta: `Mattress • ${m.size} • ${m.thickness}`, qty: m.pieces });
+  });
+  state.curtains.forEach(c => {
+    if (!includeGodown && c.location === 'godown') return;
+    if (c.p7 <= 2) alerts.push({ type: 'curtains', id: c.id, key: 'p7', name: c.name, meta: 'Curtain • 7-Foot', qty: c.p7 });
+    if (c.p9 <= 2) alerts.push({ type: 'curtains', id: c.id, key: 'p9', name: c.name, meta: 'Curtain • 9-Foot', qty: c.p9 });
+  });
+  state.other.forEach(o => {
+    if (!includeGodown && o.location === 'godown') return;
+    if (o.pieces <= 2) alerts.push({ type: 'other', id: o.id, name: o.name, meta: `${o.category} • ${o.size}`, qty: o.pieces });
+  });
+  return alerts.sort((a,b) => a.qty - b.qty);
+}
+
+function renderAlerts() {
+  const incl = document.getElementById('alertIncludeGodown').checked;
+  const shopAlerts = getLowStockItems(false);
+  document.getElementById('hdrAlertCount').textContent = shopAlerts.length;
+  document.getElementById('navAlertCount').textContent = shopAlerts.length;
+
+  const list = getLowStockItems(incl);
+  const el = document.getElementById('alertsList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">✅ All stock levels look healthy! No items at 2 pieces or below.</div>';
+    return;
+  }
+  el.innerHTML = list.map(a => `
+    <div class="alert-row">
+      <div class="alert-info">
+        <div class="alert-name">${esc(a.name)}</div>
+        <div class="alert-meta">${esc(a.meta)}</div>
+      </div>
+      <div class="alert-right">
+        <span class="qty-pill">${a.qty} pc</span>
+        <button class="btn btn-success btn-sm" onclick="quickAlertRestock('${a.type}','${a.id}','${a.key||''}',1)">+1</button>
+        <button class="btn btn-outline btn-sm" onclick="quickAlertRestock('${a.type}','${a.id}','${a.key||''}',5)">+5</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function quickAlertRestock(type, id, key, add) {
+  if (type === 'mattresses') adjMattress(id, add);
+  else if (type === 'curtains') adjCurtain(id, key, add);
+  else if (type === 'other') adjOther(id, add);
+}
+
+/* YEAR-WISE PARTY LEDGER, RED/YELLOW BILLS & PDF STATEMENTS */
+function buildFyOptionsHtml() {
+  return getAllFinancialYears().map(fy => `<option value="${fy}" ${fy===selectedFY?'selected':''}>FY ${fy}</option>`).join('');
+}
+
+function setLedgerSubTab(sub) {
+  ledgerSubTab = sub;
+  renderLedger();
+}
+
+function openPartyDetail(partyId) {
+  activePartyId = partyId;
+  partyTxSearch = '';
+  renderLedger();
+}
+
+function closePartyDetail() {
+  activePartyId = null;
+  renderLedger();
+}
+
+function openPartyPdfAndShare(partyId) {
+  const p = state.parties.find(x => x.id === partyId);
+  if (!p) return;
+  const st = getPartyFYStats(p, selectedFY);
+
+  const waLines = [
+    `*Jai Devi Handloom — Party Ledger (FY ${selectedFY})*`,
+    `Party: *${p.name}*`,
+    st.opening ? `Opening Balance: ₹${st.opening.toLocaleString('en-IN')}` : '',
+    `Total Purchased (FY ${selectedFY}): ₹${st.billed.toLocaleString('en-IN')}`,
+    `Total Paid (FY ${selectedFY}): ₹${st.paid.toLocaleString('en-IN')}`,
+    `*Pending Balance (FY ${selectedFY}): ₹${st.due.toLocaleString('en-IN')}*`,
+    p.dueDate ? `Next Payment Due Date: ${p.dueDate}` : ''
+  ].filter(Boolean);
+
+  const pdfLines = [
+    `Party Name: ${p.name}${p.phone ? '  |  Phone: ' + p.phone : ''}`,
+    `Financial Year: FY ${selectedFY} (1 Apr - 31 Mar)${p.dueDate ? '  |  Next Due Date: ' + p.dueDate : ''}`,
+    st.opening ? `Previous FY Opening Balance: Rs. ${st.opening.toLocaleString('en-IN')}` : '',
+    `Total Purchased: Rs. ${st.billed.toLocaleString('en-IN')}   |   Total Paid: Rs. ${st.paid.toLocaleString('en-IN')}   |   Pending Due: Rs. ${st.due.toLocaleString('en-IN')}`,
+    '--------------------------------------------------------------------------------------',
+    'DATE         TYPE       AMOUNT          STATUS / DETAILS'
+  ].filter(Boolean);
+
+  const ascTxs = st.txs.slice().reverse();
+  if (!ascTxs.length) {
+    pdfLines.push('No bills or payments recorded in FY ' + selectedFY);
+  } else {
+    ascTxs.forEach(t => {
+      let statusTxt = '';
+      if (t.type === 'bill') {
+        const bInfo = st.billStatusMap[t.id];
+        statusTxt = bInfo ? `[${bInfo.status.toUpperCase()} - Paid Rs.${bInfo.paidAmt}, Rem Rs.${bInfo.remainingAmt}] ` : '';
+      }
+      pdfLines.push(`${t.date}   ${t.type.toUpperCase().padEnd(9)}  Rs. ${String(t.amount).padEnd(10)}  ${statusTxt}${t.note || ''}`);
+    });
+  }
+
+  const pdfBlob = buildOfflinePdfBlob(
+    'JAI DEVI HANDLOOM - PARTY LEDGER STATEMENT',
+    `Yashoda Nagar, Kanpur  |  FY ${selectedFY}`,
+    pdfLines
+  );
+
+  const printHtml = `<!DOCTYPE html><html><head><title>${esc(p.name)} FY ${selectedFY}</title>
+    <style>body{font-family:Arial,sans-serif;padding:20px;color:#0f172a}h2{color:#1e3a8a;margin:0 0 4px}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#eff6ff}</style>
+    </head><body><h2>Jai Devi Handloom — Party Ledger Statement</h2>
+    <div><strong>Party:</strong> ${esc(p.name)} ${p.phone ? '('+esc(p.phone)+')' : ''} | <strong>Financial Year:</strong> FY ${selectedFY}</div>
+    <div style="margin-top:6px;"><strong>Purchased:</strong> ₹${st.billed.toLocaleString('en-IN')} | <strong>Paid:</strong> ₹${st.paid.toLocaleString('en-IN')} | <strong>Pending Due:</strong> ₹${st.due.toLocaleString('en-IN')}</div>
+    <table><thead><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status & Note</th></tr></thead><tbody>
+    ${ascTxs.map(t => {
+      const b = t.type === 'bill' ? st.billStatusMap[t.id] : null;
+      const stLbl = b ? `<strong>[${b.status.toUpperCase()}]</strong> ` : '';
+      return `<tr><td>${t.date}</td><td>${t.type.toUpperCase()}</td><td>₹${Number(t.amount).toLocaleString('en-IN')}</td><td>${stLbl}${esc(t.note||'')}</td></tr>`;
+    }).join('')}
+    </tbody></table></body></html>`;
+
+  const safeName = p.name.replace(/[^a-zA-Z0-9]+/g, '_');
+  openShareModal(
+    `📄 ${p.name} — PDF & WhatsApp`,
+    `Share or download ${p.name}'s FY ${selectedFY} Ledger as a PDF or WhatsApp message:`,
+    waLines.join('\n'),
+    { blob: pdfBlob, fileName: `${safeName}_Ledger_FY_${selectedFY}.pdf`, printHtml }
+  );
+}
+
+function downloadAllPartiesPDF() {
+  let grandBilled = 0, grandPaid = 0, grandDue = 0;
+  const pdfLines = [
+    `Consolidated Party Summary for FY ${selectedFY} (1 Apr - 31 Mar)`,
+    '--------------------------------------------------------------------------------------',
+    'PARTY NAME                        PURCHASED       PAID            PENDING DUE'
+  ];
+  const waLines = [`*Jai Devi Handloom — All Parties Summary (FY ${selectedFY})*`];
+
+  state.parties.forEach(p => {
+    const st = getPartyFYStats(p, selectedFY);
+    grandBilled += st.billed;
+    grandPaid += st.paid;
+    grandDue += st.due;
+    pdfLines.push(
+      `${p.name.slice(0, 31).padEnd(33)} Rs. ${String(st.billed).padEnd(11)} Rs. ${String(st.paid).padEnd(11)} Rs. ${st.due}`
+    );
+    waLines.push(`• ${p.name}: Bought ₹${st.billed.toLocaleString('en-IN')}, Paid ₹${st.paid.toLocaleString('en-IN')}, Due *₹${st.due.toLocaleString('en-IN')}*`);
+  });
+
+  pdfLines.push('--------------------------------------------------------------------------------------');
+  pdfLines.push(`GRAND TOTAL (FY ${selectedFY}): Purchased Rs. ${grandBilled} | Paid Rs. ${grandPaid} | Due Rs. ${grandDue}`);
+  waLines.push(`\n*Total FY ${selectedFY} Pending Due: ₹${grandDue.toLocaleString('en-IN')}*`);
+
+  const pdfBlob = buildOfflinePdfBlob(
+    'JAI DEVI HANDLOOM - ALL PARTIES LEDGER',
+    `Yashoda Nagar, Kanpur  |  FY ${selectedFY}`,
+    pdfLines
+  );
+
+  const printHtml = `<!DOCTYPE html><html><head><title>All Parties FY ${selectedFY}</title>
+    <style>body{font-family:Arial,sans-serif;padding:20px}h2{color:#1e3a8a}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #cbd5e1;padding:7px;text-align:left}th{background:#eff6ff}</style>
+    </head><body><h2>Jai Devi Handloom — All Parties Summary (FY ${selectedFY})</h2>
+    <table><thead><tr><th>Party Name</th><th>Due Date</th><th>Purchased</th><th>Paid</th><th>Pending Due</th></tr></thead><tbody>
+    ${state.parties.map(p => {
+      const st = getPartyFYStats(p, selectedFY);
+      return `<tr><td>${esc(p.name)}</td><td>${p.dueDate||'-'}</td><td>₹${st.billed.toLocaleString('en-IN')}</td><td>₹${st.paid.toLocaleString('en-IN')}</td><td><strong>₹${st.due.toLocaleString('en-IN')}</strong></td></tr>`;
+    }).join('')}
+    </tbody></table></body></html>`;
+
+  openShareModal(
+    `📄 All Parties FY ${selectedFY} PDF`,
+    `Download or share the complete Financial Year ${selectedFY} party statement as a PDF:`,
+    waLines.join('\n'),
+    { blob: pdfBlob, fileName: `Jai_Devi_Handloom_All_Parties_FY_${selectedFY}.pdf`, printHtml }
+  );
+}
+
+function renderLedger() {
+  const overviewEl = document.getElementById('ledgerOverview');
+  const detailEl = document.getElementById('partyDetailView');
+
+  if (activePartyId) {
+    const party = state.parties.find(p => p.id === activePartyId);
+    if (!party) { activePartyId = null; return renderLedger(); }
+    overviewEl.style.display = 'none';
+    detailEl.style.display = 'block';
+    renderPartyDetail(party);
+    return;
+  }
+
+  overviewEl.style.display = 'block';
+  detailEl.style.display = 'none';
+
+  document.getElementById('fySelectOverview').innerHTML = buildFyOptionsHtml();
+  document.getElementById('carryForwardChk').checked = !!(state.meta && state.meta.carryForward);
+  document.getElementById('lblFyPurchased').textContent = `PURCHASED (FY ${selectedFY})`;
+  document.getElementById('lblFyPending').textContent = `PENDING DUE (FY ${selectedFY})`;
+
+  const allPending = getAllPendingBillsForFY(selectedFY);
+  document.getElementById('cntParties').textContent = state.parties.length;
+  document.getElementById('cntPendingBills').textContent = allPending.length;
+
+  document.getElementById('subTabParties').classList.toggle('active', ledgerSubTab === 'parties');
+  document.getElementById('subTabPending').classList.toggle('active', ledgerSubTab === 'pending');
+  document.getElementById('ledgerPartiesSubView').style.display = ledgerSubTab === 'parties' ? 'block' : 'none';
+  document.getElementById('ledgerPendingSubView').style.display = ledgerSubTab === 'pending' ? 'block' : 'none';
+
+  let grandBilled = 0;
+  let grandPending = 0;
+  state.parties.forEach(p => {
+    const st = getPartyFYStats(p, selectedFY);
+    grandBilled += st.billed;
+    if (st.due > 0) grandPending += st.due;
+  });
+  document.getElementById('totalFyPurchased').textContent = '₹' + grandBilled.toLocaleString('en-IN');
+  document.getElementById('totalFyPending').textContent = '₹' + grandPending.toLocaleString('en-IN');
+
+  if (ledgerSubTab === 'pending') {
+    const pq = (document.getElementById('pendingBillSearch').value || '').trim().toLowerCase();
+    const stFilter = document.getElementById('pendingBillStatusFilter').value;
+    let filteredBills = allPending;
+    if (stFilter !== 'all') filteredBills = filteredBills.filter(b => b.status === stFilter);
+    if (pq) {
+      filteredBills = filteredBills.filter(b =>
+        b.partyName.toLowerCase().includes(pq) ||
+        (b.note || '').toLowerCase().includes(pq) ||
+        String(b.amount).includes(pq)
+      );
+    }
+
+    const pBillsEl = document.getElementById('allPendingBillsList');
+    if (!filteredBills.length) {
+      pBillsEl.innerHTML = `<div class="empty">✅ No unpaid or partially paid bills in <strong>FY ${selectedFY}</strong>!</div>`;
+      return;
+    }
+
+    pBillsEl.innerHTML = filteredBills.map(b => {
+      const isPartial = b.status === 'partial';
+      return `
+        <div class="tx-item ${isPartial ? 'bill-partial' : 'bill-unpaid'}">
+          <div style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+              <span class="status-pill ${isPartial ? 'partial' : 'unpaid'}">${isPartial ? '🟡 Partially Paid' : '🔴 Unpaid'}</span>
+              <strong style="font-size:13px;color:var(--primary);">${esc(b.partyName)}</strong>
+            </div>
+            <div style="font-weight:800;font-size:13px;color:${isPartial ? '#92400e' : '#991b1b'};">
+              Bill: ₹${b.amount.toLocaleString('en-IN')} <span style="font-weight:600;font-size:11px;color:var(--muted);">(${b.date})</span>
+            </div>
+            ${isPartial ? `<div style="font-size:11.5px;font-weight:700;color:#b45309;margin-top:2px;">Paid: ₹${b.paidAmt.toLocaleString('en-IN')} • Remaining Due: ₹${b.remainingAmt.toLocaleString('en-IN')}</div>` : ''}
+            ${b.note ? `<div style="color:#334155;margin-top:3px;">${esc(b.note)}</div>` : ''}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+              <button class="btn btn-success btn-xs" onclick="openTxModal('${b.partyId}','payment','','${b.id}',${b.remainingAmt})">+ Pay ₹${b.remainingAmt.toLocaleString('en-IN')}</button>
+              <button class="btn btn-outline btn-xs" onclick="openPartyDetail('${b.partyId}')">Open Party ›</button>
+            </div>
+          </div>
+          ${b.photo ? `<img class="tx-thumb" src="${b.photo}" title="Tap to zoom" onclick="zoomPhoto('${b.photo}')">` : ''}
+        </div>
+      `;
+    }).join('');
+    return;
+  }
+
+  const q = (document.getElementById('partySearch').value || '').trim().toLowerCase();
+  const dueFilter = document.getElementById('partyDueFilter').value;
+  const today = new Date().toISOString().slice(0,10);
+  const threeDaysLater = new Date(Date.now() + 86400000 * 3).toISOString().slice(0,10);
+
+  let list = [...state.parties];
+  if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || (p.phone||'').includes(q));
+  if (dueFilter === 'pending') list = list.filter(p => getPartyFYStats(p, selectedFY).due > 0);
+  else if (dueFilter === 'overdue') {
+    list = list.filter(p => {
+      const due = getPartyFYStats(p, selectedFY).due;
+      return due > 0 && p.dueDate && p.dueDate <= threeDaysLater;
+    });
+  }
+
+  const el = document.getElementById('partyList');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">No parties match this filter.</div>';
+    return;
+  }
+
+  el.innerHTML = list.map(p => {
+    const st = getPartyFYStats(p, selectedFY);
+    const overdue = p.dueDate && p.dueDate <= today && st.due > 0;
+    const dueSoon = p.dueDate && p.dueDate <= threeDaysLater && st.due > 0;
+    const unpaidCnt = st.bills.filter(b => b.status === 'unpaid').length;
+    const partialCnt = st.bills.filter(b => b.status === 'partial').length;
+
+    return `
+      <div class="item-card clickable ${dueSoon?'is-low':''}" onclick="openPartyDetail('${p.id}')">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+          <div style="min-width:0;flex:1;">
+            <div class="card-title" style="color:var(--primary);">${esc(p.name)} ›</div>
+            <div style="font-size:12px;color:var(--muted);">
+              ${p.phone ? `📞 ${esc(p.phone)} • ` : ''}
+              ${p.dueDate ? `<span style="color:${overdue?'var(--danger)':(dueSoon?'var(--warning)':'#334155')};font-weight:700;">Due: ${p.dueDate}</span>` : 'No due date'}
+            </div>
+            <div style="font-size:11px;color:#475569;margin-top:4px;font-weight:700;">
+              FY ${selectedFY}: Bought ₹${st.billed.toLocaleString('en-IN')} • Paid ₹${st.paid.toLocaleString('en-IN')}
+            </div>
+            ${(unpaidCnt > 0 || partialCnt > 0) ? `
+              <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">
+                ${unpaidCnt > 0 ? `<span class="status-pill unpaid">${unpaidCnt} Unpaid</span>` : ''}
+                ${partialCnt > 0 ? `<span class="status-pill partial">${partialCnt} Partial</span>` : ''}
+              </div>
+            ` : ''}
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:10px;color:var(--muted);font-weight:700;">FY ${selectedFY} DUE</div>
+            <div style="font-size:16px;font-weight:800;color:${st.due>0?'var(--danger)':'var(--success)'};">₹${st.due.toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderPartyDetail(p) {
+  const st = getPartyFYStats(p, selectedFY);
+  const filteredTxs = partyTxSearch
+    ? st.txs.filter(t => (t.note||'').toLowerCase().includes(partyTxSearch) || String(t.amount).includes(partyTxSearch) || (t.date||'').includes(partyTxSearch))
+    : st.txs;
+
+  const el = document.getElementById('partyDetailView');
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:10px;flex-wrap:wrap;">
+      <button class="btn btn-outline btn-sm" onclick="closePartyDetail()">← All Parties</button>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-primary btn-sm" onclick="openPartyPdfAndShare('${p.id}')">📄 PDF / Share</button>
+        <button class="btn btn-outline btn-sm" onclick="openPartyModal('${p.id}')">✏️ Edit Party</button>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:10px;">
+      <div style="font-size:17px;font-weight:800;color:var(--primary);">${esc(p.name)}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+        ${p.phone ? `📞 ${esc(p.phone)} • ` : ''}
+        ${p.dueDate ? `Next Payment Due: <strong>${p.dueDate}</strong>` : 'No payment due date set'}
+      </div>
+    </div>
+
+    <div class="fy-bar">
+      <div class="fy-bar-top">
+        <label class="fy-lbl">📅 Account Year</label>
+        <select onchange="changeFY(this.value)">${buildFyOptionsHtml()}</select>
+      </div>
+      ${state.meta && state.meta.carryForward ? `<div class="cf-toggle"><span>Opening Balance (Prev FY):</span><strong>₹${st.opening.toLocaleString('en-IN')}</strong></div>` : ''}
+    </div>
+
+    <div class="summary-strip-3">
+      <div class="stat-box">
+        <small>FY ${selectedFY} BOUGHT</small>
+        <strong>₹${st.billed.toLocaleString('en-IN')}</strong>
+      </div>
+      <div class="stat-box">
+        <small>FY ${selectedFY} PAID</small>
+        <strong style="color:var(--success);">₹${st.paid.toLocaleString('en-IN')}</strong>
+      </div>
+      <div class="stat-box">
+        <small>FY ${selectedFY} DUE</small>
+        <strong style="color:${st.due>0?'var(--danger)':'var(--success)'};">₹${st.due.toLocaleString('en-IN')}</strong>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:10px;">
+      <button class="btn btn-primary btn-sm" onclick="openTxModal('${p.id}','bill')">+ Add Bill (Photo)</button>
+      <button class="btn btn-success btn-sm" onclick="openTxModal('${p.id}','payment')">+ Record Payment</button>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <input type="text" placeholder="🔍 Search bill no., amount, or date in FY ${selectedFY}..." value="${esc(partyTxSearch)}" oninput="partyTxSearch=this.value.trim().toLowerCase();renderPartyDetail(state.parties.find(x=>x.id==='${p.id}'))">
+    </div>
+
+    <div class="panel-title" style="margin-bottom:8px;">
+      <span>📜 Bills & Payments in FY ${selectedFY} (${filteredTxs.length})</span>
+    </div>
+
+    ${filteredTxs.length ? filteredTxs.map(t => {
+      if (t.type === 'bill') {
+        const bInfo = st.billStatusMap[t.id] || { status: 'unpaid', paidAmt: 0, remainingAmt: Number(t.amount || 0) };
+        const cardCls = bInfo.status === 'unpaid' ? 'bill-unpaid' : (bInfo.status === 'partial' ? 'bill-partial' : 'bill-paid');
+        const pillCls = bInfo.status === 'unpaid' ? 'unpaid' : (bInfo.status === 'partial' ? 'partial' : 'paid');
+        const pillTxt = bInfo.status === 'unpaid' ? '🔴 Unpaid' : (bInfo.status === 'partial' ? '🟡 Partially Paid' : '✅ Paid');
+        return `
+          <div class="tx-item ${cardCls}">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:3px;">
+                <span class="status-pill ${pillCls}">${pillTxt}</span>
+                <span style="font-weight:800;font-size:13px;color:${bInfo.status==='unpaid'?'#991b1b':(bInfo.status==='partial'?'#92400e':'#1e3a8a')};">
+                  Bill: ₹${Number(t.amount).toLocaleString('en-IN')}
+                </span>
+                <span style="font-weight:600;font-size:11px;color:var(--muted);">(${t.date})</span>
+              </div>
+              ${bInfo.status === 'partial' ? `<div style="font-size:11.5px;font-weight:700;color:#b45309;margin-top:2px;">Paid: ₹${bInfo.paidAmt.toLocaleString('en-IN')} • Remaining: ₹${bInfo.remainingAmt.toLocaleString('en-IN')}</div>` : ''}
+              ${t.note ? `<div style="color:#334155;margin-top:3px;">${esc(t.note)}</div>` : ''}
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px;">
+                <button class="btn btn-outline btn-xs" onclick="openTxModal('${p.id}','bill','${t.id}')">✏️ Edit / Photo</button>
+                ${bInfo.remainingAmt > 0 ? `<button class="btn btn-success btn-xs" onclick="openTxModal('${p.id}','payment','','${t.id}',${bInfo.remainingAmt})">💸 + Pay Bill</button>` : ''}
+              </div>
+            </div>
+            ${t.photo ? `<img class="tx-thumb" src="${t.photo}" title="Tap to zoom" onclick="zoomPhoto('${t.photo}')">` : ''}
+          </div>
+        `;
+      }
+      return `
+        <div class="tx-item">
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:800;font-size:13px;color:var(--success);">
+              ✅ Payment Made: ₹${Number(t.amount).toLocaleString('en-IN')}
+              <span style="font-weight:600;font-size:11px;color:var(--muted);">(${t.date})</span>
+            </div>
+            ${t.note ? `<div style="color:#334155;margin-top:3px;">${esc(t.note)}</div>` : ''}
+            <div style="margin-top:6px;">
+              <button class="btn btn-outline btn-xs" onclick="openTxModal('${p.id}','payment','${t.id}')">✏️ Edit / Photo</button>
+            </div>
+          </div>
+          ${t.photo ? `<img class="tx-thumb" src="${t.photo}" title="Tap to zoom" onclick="zoomPhoto('${t.photo}')">` : ''}
+        </div>
+      `;
+    }).join('') : `<div class="empty">No matching bills or payments for <strong>${esc(p.name)}</strong> in <strong>FY ${selectedFY}</strong>.</div>`}
+  `;
+}
+
+function openPartyModal(id) {
+  const p = id ? state.parties.find(x => x.id === id) : null;
+  document.getElementById('pModalTitle').textContent = p ? 'Edit Party / Supplier' : 'Add Party / Supplier';
+  document.getElementById('pEditId').value = p ? p.id : '';
+  document.getElementById('pName').value = p ? p.name : '';
+  document.getElementById('pPhone').value = p ? (p.phone || '') : '';
+  document.getElementById('pDueDate').value = p ? (p.dueDate || '') : '';
+  document.getElementById('pDeleteWrap').style.display = p ? 'block' : 'none';
+  document.getElementById('partyModal').classList.add('open');
+}
+
+function saveParty() {
+  const name = document.getElementById('pName').value.trim();
+  if (!name) return showToast('Please enter party name', false);
+  const id = document.getElementById('pEditId').value;
+  const snap = snapshotState();
+  if (id) {
+    const p = state.parties.find(x => x.id === id);
+    if (p) {
+      p.name = name;
+      p.phone = document.getElementById('pPhone').value.trim();
+      p.dueDate = document.getElementById('pDueDate').value;
+    }
+  } else {
+    state.parties.unshift({
+      id: 'p_' + Date.now(),
+      name,
+      phone: document.getElementById('pPhone').value.trim(),
+      dueDate: document.getElementById('pDueDate').value,
+      txs: []
+    });
+  }
+  closeModal('partyModal');
+  saveState(id ? 'Party updated' : 'Party added to ledger', snap);
+}
+
+function confirmDeleteParty() {
+  const id = document.getElementById('pEditId').value;
+  if (!id) return;
+  askConfirm('Delete Party?', 'This will delete the party and all its Financial Year bills.', function() {
+    const snap = snapshotState();
+    state.parties = state.parties.filter(p => p.id !== id);
+    if (activePartyId === id) activePartyId = null;
+    closeModal('partyModal');
+    saveState('Party deleted', snap);
+  });
+}
+
+function getDefaultDateForSelectedFY() {
+  const today = new Date().toISOString().slice(0,10);
+  if (getFYFromDate(today) === selectedFY) return today;
+  const startYear = parseInt(selectedFY.split('-')[0], 10);
+  return `${startYear}-04-15`;
+}
+
+function openTxModal(partyId, type, txId, linkedBillId, suggestedAmt) {
+  const party = state.parties.find(p => p.id === partyId);
+  const tx = (party && txId) ? (party.txs || []).find(t => t.id === txId) : null;
+
+  document.getElementById('txPartyId').value = partyId;
+  document.getElementById('txEditId').value = tx ? tx.id : '';
+  document.getElementById('txType').value = tx ? tx.type : type;
+  document.getElementById('txLinkedBillId').value = tx ? (tx.billId || '') : (linkedBillId || '');
+
+  const linkBanner = document.getElementById('txBillLinkBanner');
+  if (!tx && linkedBillId && party) {
+    const targetBill = (party.txs || []).find(b => b.id === linkedBillId);
+    linkBanner.style.display = 'block';
+    linkBanner.textContent = `Paying against: ${targetBill ? (targetBill.note || 'Bill ₹' + targetBill.amount) : 'Selected Bill'}`;
+  } else {
+    linkBanner.style.display = 'none';
+  }
+
+  const effectiveType = tx ? tx.type : type;
+  document.getElementById('txModalTitle').textContent = tx
+    ? (effectiveType === 'bill' ? 'Edit Bill Entry' : 'Edit Payment Entry')
+    : (effectiveType === 'bill' ? 'Add Incoming Bill' : 'Record Payment Made');
+  document.getElementById('txRefLabel').textContent = effectiveType === 'bill' ? 'Bill Number & Items' : 'Payment Mode / Reference';
+  document.getElementById('txNote').placeholder = effectiveType === 'bill' ? 'e.g. Bill #204 - 15 Double Blankets' : 'e.g. UPI / NEFT / Cash';
+  document.getElementById('txPhotoLabel').textContent = effectiveType === 'bill' ? 'Attach / Replace Bill Photo' : 'Attach / Replace Payment Photo';
+
+  document.getElementById('txAmount').value = tx ? tx.amount : (suggestedAmt || '');
+  document.getElementById('txDate').value = tx ? tx.date : getDefaultDateForSelectedFY();
+  document.getElementById('txNote').value = tx ? (tx.note || '') : '';
+  document.getElementById('txNextDue').value = '';
+  document.getElementById('txPhoto').value = '';
+  document.getElementById('txRemovePhoto').checked = false;
+
+  const exBox = document.getElementById('txExistingPhotoBox');
+  if (tx && tx.photo) {
+    exBox.style.display = 'flex';
+    document.getElementById('txExistingPhotoImg').src = tx.photo;
+  } else {
+    exBox.style.display = 'none';
+  }
+
+  document.getElementById('txDeleteWrap').style.display = tx ? 'block' : 'none';
+  document.getElementById('txModal').classList.add('open');
+}
+
+async function saveTransaction() {
+  const partyId = document.getElementById('txPartyId').value;
+  const txId = document.getElementById('txEditId').value;
+  const type = document.getElementById('txType').value;
+  const linkedBillId = document.getElementById('txLinkedBillId').value;
+  const amount = parseFloat(document.getElementById('txAmount').value || '0');
+  if (!amount || amount <= 0) return showToast('Please enter a valid amount', false);
+
+  const dateVal = document.getElementById('txDate').value || getDefaultDateForSelectedFY();
+  const newPhoto = await readImageFile(document.getElementById('txPhoto'));
+  const removeOld = document.getElementById('txRemovePhoto').checked;
+
+  const snap = snapshotState();
+  const party = state.parties.find(p => p.id === partyId);
+  if (!party) return;
+  party.txs = party.txs || [];
+
+  if (txId) {
+    const idx = party.txs.findIndex(t => t.id === txId);
+    if (idx !== -1) {
+      const oldPhoto = party.txs[idx].photo || '';
+      party.txs[idx] = {
+        ...party.txs[idx],
+        amount,
+        date: dateVal,
+        note: document.getElementById('txNote').value.trim(),
+        photo: newPhoto ? newPhoto : (removeOld ? '' : oldPhoto)
+      };
+    }
+  } else {
+    party.txs.push({
+      id: 't_' + Date.now(),
+      type,
+      amount,
+      date: dateVal,
+      note: document.getElementById('txNote').value.trim(),
+      billId: linkedBillId || '',
+      photo: newPhoto
+    });
+  }
+
+  const nextDue = document.getElementById('txNextDue').value;
+  if (nextDue) party.dueDate = nextDue;
+
+  selectedFY = getFYFromDate(dateVal);
+  closeModal('txModal');
+  saveState(txId ? 'Entry updated' : (type === 'bill' ? 'Bill saved' : 'Payment saved'), snap);
+}
+
+function confirmDeleteTransaction() {
+  const partyId = document.getElementById('txPartyId').value;
+  const txId = document.getElementById('txEditId').value;
+  if (!partyId || !txId) return;
+  askConfirm('Delete Entry?', 'Remove this bill or payment entry from the ledger?', function() {
+    const snap = snapshotState();
+    const party = state.parties.find(p => p.id === partyId);
+    if (party) party.txs = (party.txs || []).filter(t => t.id !== txId);
+    closeModal('txModal');
+    saveState('Entry deleted', snap);
+  });
+}
+
+/* AUDIT LOG */
+function openAuditModal() {
+  const logs = state.auditLog || [];
+  document.getElementById('auditLogList').innerHTML = logs.length
+    ? logs.map(l => `<div class="log-row"><span>${esc(l.text)}</span><small style="color:var(--muted);white-space:nowrap;">${esc(l.time)}</small></div>`).join('')
+    : '<div class="empty">No stock movement logs yet.</div>';
+  document.getElementById('auditModal').classList.add('open');
+}
+
+function clearAuditLog() {
+  state.auditLog = [];
+  saveState('Activity log cleared');
+  openAuditModal();
+}
+
+/* ONE-TAP GOOGLE DRIVE BACKUP & 3-WAY RESTORE */
+function openBackupModal() {
+  document.getElementById('restorePasteBox').value = '';
+  document.getElementById('gdriveClientIdInput').value = (state.meta && state.meta.gdriveClientId) || '';
+  document.getElementById('backupModal').classList.add('open');
+}
+
+function saveGDriveClientId() {
+  const cid = (document.getElementById('gdriveClientIdInput').value || '').trim();
+  state.meta = state.meta || {};
+  state.meta.gdriveClientId = cid;
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  showToast(cid ? 'Google Drive Client ID saved!' : 'Client ID cleared (using Save to Drive sheet)', false);
+}
+
+function markBackupDone() {
+  state.meta = state.meta || {};
+  state.meta.lastBackup = new Date().toISOString().slice(0,10);
+  state.meta.changesSinceBackup = 0;
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  updateStorageHealth();
+}
+
+function getBackupJsonAndFilename() {
+  markBackupDone();
+  const json = JSON.stringify(state, null, 2);
+  const fileName = 'Jai_Devi_Handloom_Backup_' + state.meta.lastBackup + '.json';
+  return { json, fileName };
+}
+
+function loadGisScript() {
+  return new Promise((resolve, reject) => {
+    if (window.google && window.google.accounts && window.google.accounts.oauth2) return resolve();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.defer = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('Could not load Google Sign-In'));
+    document.head.appendChild(s);
+  });
+}
+
+async function uploadDirectlyToGoogleDrive(clientId, json, fileName) {
+  await loadGisScript();
+  return new Promise((resolve, reject) => {
+    const tokenClient = window.google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file',
+      callback: async (tokenResp) => {
+        if (!tokenResp || !tokenResp.access_token) return reject(new Error('Auth cancelled'));
+        try {
+          const token = tokenResp.access_token;
+          const headers = { Authorization: 'Bearer ' + token };
+
+          const qFolder = encodeURIComponent("name='Jai Devi Handloom Backups' and mimeType='application/vnd.google-apps.folder' and trashed=false");
+          const fRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${qFolder}&fields=files(id,name)`, { headers });
+          const fData = await fRes.json();
+          let folderId = fData.files && fData.files[0] && fData.files[0].id;
+          if (!folderId) {
+            const cRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+              method: 'POST',
+              headers: { ...headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: 'Jai Devi Handloom Backups', mimeType: 'application/vnd.google-apps.folder' })
+            });
+            const cData = await cRes.json();
+            folderId = cData.id;
+          }
+
+          const latestName = 'Jai_Devi_Handloom_Backup_Latest.json';
+          const qFile = encodeURIComponent(`name='${latestName}' and '${folderId}' in parents and trashed=false`);
+          const sRes = await fetch(`https://www.googleapis.com/drive/v3/files?q=${qFile}&fields=files(id)`, { headers });
+          const sData = await sRes.json();
+          const existingId = sData.files && sData.files[0] && sData.files[0].id;
+
+          const boundary = 'jdh_backup_boundary_999';
+          const metaPart = JSON.stringify(existingId ? { name: latestName } : { name: latestName, parents: [folderId] });
+          const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metaPart}\r\n` +
+                       `--${boundary}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${boundary}--`;
+
+          const uploadUrl = existingId
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existingId}?uploadType=multipart`
+            : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart';
+
+          const uRes = await fetch(uploadUrl, {
+            method: existingId ? 'PATCH' : 'POST',
+            headers: {
+              Authorization: 'Bearer ' + token,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body
+          });
+          if (!uRes.ok) throw new Error('Upload failed');
+          resolve();
+        } catch (err) {
+          reject(err);
+        }
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: '' });
+  });
+}
+
+async function oneTapGoogleDriveBackup() {
+  const { json, fileName } = getBackupJsonAndFilename();
+  const clientId = state.meta && state.meta.gdriveClientId;
+
+  if (clientId && window.location.protocol.startsWith('http')) {
+    try {
+      showToast('Connecting to Google Drive...', false);
+      await uploadDirectlyToGoogleDrive(clientId, json, fileName);
+      closeModal('backupModal');
+      showToast('☁️ Backed up directly to Google Drive!', false);
+      return;
+    } catch (e) {
+      showToast('Direct Drive API skipped; opening Save to Drive...', false);
+    }
+  }
+
+  try {
+    const file = new File([json], fileName, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: 'Save to Google Drive — Jai Devi Handloom',
+        text: 'Jai Devi Handloom Backup (' + state.meta.lastBackup + ')'
+      });
+      closeModal('backupModal');
+      showToast('☁️ Sent to Drive / Share sheet!', false);
+      return;
+    }
+  } catch (e) {}
+
+  downloadBlobFile(new Blob([json], { type: 'application/json' }), fileName, 'Backup file downloaded! Upload to Google Drive.');
+  copyTextSafe(json, 'Backup downloaded & copied! Opening Google Drive...');
+  setTimeout(() => {
+    window.open('https://drive.google.com/drive/my-drive', '_blank', 'noopener');
+  }, 500);
+}
+
+function downloadBackupFile() {
+  const { json, fileName } = getBackupJsonAndFilename();
+  downloadBlobFile(new Blob([json], { type: 'application/json' }), fileName, 'JSON backup downloaded!');
+}
+
+function copyBackupText() {
+  const { json } = getBackupJsonAndFilename();
+  copyTextSafe(json, 'Full backup code copied! Paste it in Google Keep, Drive, or WhatsApp.');
+}
+
+function applyParsedBackup(parsed) {
+  if (parsed && parsed.mattresses && parsed.curtains) {
+    const snap = snapshotState();
+    parsed.auditLog = parsed.auditLog || [];
+    parsed.meta = Object.assign({ lastBackup: '', carryForward: false, changesSinceBackup: 0, gdriveClientId: '' }, parsed.meta || {});
+    state = parsed;
+    activePartyId = null;
+    closeModal('backupModal');
+    saveState('Backup restored successfully!', snap);
+  } else {
+    showToast('Invalid backup data. Please select a valid Jai Devi Handloom backup.', false);
+  }
+}
+
+function importBackup(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      applyParsedBackup(JSON.parse(ev.target.result));
+    } catch (err) {
+      showToast('Could not read backup file.', false);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+function restoreFromPastedText() {
+  const raw = (document.getElementById('restorePasteBox').value || '').trim();
+  if (!raw) return showToast('Please paste your backup JSON code first.', false);
+  try {
+    applyParsedBackup(JSON.parse(raw));
+  } catch (err) {
+    showToast('Invalid backup code format.', false);
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderAll() {
+  updateStorageHealth();
+  renderTotalStockStrip();
+  renderMattresses();
+  renderCurtains();
+  renderOther();
+  renderAlerts();
+  renderLedger();
+}
+
+renderAll();
+</script>
+</body>
+</html>
