@@ -2043,7 +2043,7 @@ function openShareModal(title, desc, textContent, pdfConfig) {
   document.getElementById('shareModalDesc').textContent = desc;
   document.getElementById('sharePreviewBox').value = textContent;
 
-  const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(textContent);
+  const waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(String(textContent || ''));
   document.getElementById('btnOpenWhatsAppUrl').href = waUrl;
   document.getElementById('btnCopyShareText').onclick = function() {
     copyTextSafe(textContent, 'Message copied to clipboard!');
@@ -2415,8 +2415,8 @@ function shareStockSummary(section) {
 function populateMattressFilterDropdowns() {
   const curSize = document.getElementById('mFilterSize').value;
   const curThick = document.getElementById('mFilterThick').value;
-  const sizes = Array.from(new Set(['Single', 'Double', 'Queen', 'King', ...state.mattresses.map(m => m.size)]));
-  const thicks = Array.from(new Set(['4 inch', '5 inch', '6 inch', '8 inch', '10 inch', ...state.mattresses.map(m => m.thickness)]));
+  const sizes = Array.from(new Set(state.mattresses.map(m => m.size).filter(Boolean)));
+  const thicks = Array.from(new Set(state.mattresses.map(m => m.thickness).filter(Boolean)));
 
   document.getElementById('mFilterSize').innerHTML = '<option value="">All Sizes</option>' +
     sizes.map(s => `<option value="${esc(s)}" ${s===curSize?'selected':''}>${esc(s)}</option>`).join('');
@@ -4169,7 +4169,7 @@ function renderAll() {
 }
 
 renderAll();
-if (!state.meta || !state.meta.tutorialSeen) { setTimeout(function(){ openTutorialModal(0); }, 350); }
+// Manual open via ❓ Guide button so app always opens directly to stock
 </script>
 </body>
 </html>
