@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jai Devi Handloom">
-<title>Jai Devi Handloom v4.8</title>
+<title>Jai Devi Handloom v4.9</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -329,6 +329,32 @@
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
   th, td { padding: 7px 6px; border-bottom: 1px solid var(--border); text-align: left; }
   th { background: #f8fafc; color: var(--primary); }
+
+  .photo-picker {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .photo-preview-wrap {
+    margin-top: 8px;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+  }
+  .photo-preview-wrap.show { display: flex; }
+  .photo-preview-wrap img {
+    width: 54px;
+    height: 54px;
+    border-radius: 8px;
+    object-fit: cover;
+    border: 1px solid #cbd5e1;
+  }
+
 </style>
 </head>
 <body>
@@ -566,7 +592,20 @@
       <div class="fg"><label>Source (Opt.)</label><input id="mSrc"></div>
     </div>
     <div class="fg"><label>Location</label><select id="mLoc"><option value="shop">Shop</option><option value="godown">Godown</option></select></div>
-    <div class="fg"><label>Photo (Opt.)</label><input id="mPhoto" type="file" accept="image/*"></div>
+        <div class="fg">
+      <label>Photo (Camera or Gallery)</label>
+      <div class="photo-picker">
+        <button type="button" class="btn btn-p btn-sm" onclick="triggerCam('m')">📷 Take Photo</button>
+        <button type="button" class="btn btn-o btn-sm" onclick="triggerGal('m')">🖼️ Choose Gallery</button>
+      </div>
+      <input id="mCam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoPick('m', this)">
+      <input id="mPhoto" type="file" accept="image/*" style="display:none;" onchange="handlePhotoPick('m', this)">
+      <div class="photo-preview-wrap" id="mPrevWrap">
+        <img id="mPrevImg" src="" alt="Preview">
+        <div style="flex:1;font-size:11.5px;font-weight:700;color:var(--success);">✅ Photo Ready</div>
+        <button type="button" class="btn btn-d btn-xs" onclick="clearPickedPhoto('m')">Remove</button>
+      </div>
+    </div>
     <div class="g2">
       <button type="button" class="btn btn-o" onclick="closeM('mModal')">Cancel</button>
       <button type="button" class="btn btn-p" onclick="saveM()">Save</button>
@@ -593,7 +632,20 @@
       <div class="fg"><label>Source (Opt.)</label><input id="cSrc"></div>
     </div>
     <div class="fg"><label>Location</label><select id="cLoc"><option value="shop">Shop</option><option value="godown">Godown</option></select></div>
-    <div class="fg"><label>Photo (Opt.)</label><input id="cPhoto" type="file" accept="image/*"></div>
+        <div class="fg">
+      <label>Design Photo (Camera or Gallery)</label>
+      <div class="photo-picker">
+        <button type="button" class="btn btn-p btn-sm" onclick="triggerCam('c')">📷 Take Photo</button>
+        <button type="button" class="btn btn-o btn-sm" onclick="triggerGal('c')">🖼️ Choose Gallery</button>
+      </div>
+      <input id="cCam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoPick('c', this)">
+      <input id="cPhoto" type="file" accept="image/*" style="display:none;" onchange="handlePhotoPick('c', this)">
+      <div class="photo-preview-wrap" id="cPrevWrap">
+        <img id="cPrevImg" src="" alt="Preview">
+        <div style="flex:1;font-size:11.5px;font-weight:700;color:var(--success);">✅ Photo Ready</div>
+        <button type="button" class="btn btn-d btn-xs" onclick="clearPickedPhoto('c')">Remove</button>
+      </div>
+    </div>
     <div class="g2">
       <button type="button" class="btn btn-o" onclick="closeM('cModal')">Cancel</button>
       <button type="button" class="btn btn-p" onclick="saveC()">Save</button>
@@ -618,7 +670,20 @@
     </div>
     <div class="fg"><label>Source (Opt.)</label><input id="oSrc"></div>
     <div class="fg"><label>Location</label><select id="oLoc"><option value="shop">Shop</option><option value="godown">Godown</option></select></div>
-    <div class="fg"><label>Photo (Opt.)</label><input id="oPhoto" type="file" accept="image/*"></div>
+        <div class="fg">
+      <label>Photo (Camera or Gallery)</label>
+      <div class="photo-picker">
+        <button type="button" class="btn btn-p btn-sm" onclick="triggerCam('o')">📷 Take Photo</button>
+        <button type="button" class="btn btn-o btn-sm" onclick="triggerGal('o')">🖼️ Choose Gallery</button>
+      </div>
+      <input id="oCam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoPick('o', this)">
+      <input id="oPhoto" type="file" accept="image/*" style="display:none;" onchange="handlePhotoPick('o', this)">
+      <div class="photo-preview-wrap" id="oPrevWrap">
+        <img id="oPrevImg" src="" alt="Preview">
+        <div style="flex:1;font-size:11.5px;font-weight:700;color:var(--success);">✅ Photo Ready</div>
+        <button type="button" class="btn btn-d btn-xs" onclick="clearPickedPhoto('o')">Remove</button>
+      </div>
+    </div>
     <div class="g2">
       <button type="button" class="btn btn-o" onclick="closeM('oModal')">Cancel</button>
       <button type="button" class="btn btn-p" onclick="saveO()">Save</button>
@@ -659,7 +724,20 @@
     </div>
     <div class="fg"><label>Bill No. / Note</label><input id="txNote" placeholder="e.g. Bill #204 or UPI"></div>
     <div class="fg" id="txLinkWrap" style="display:none;"><label>Link Payment to Bill (Optional)</label><select id="txLinkSel"></select></div>
-    <div class="fg"><label>Photo (Opt.)</label><input id="txPhoto" type="file" accept="image/*"></div>
+        <div class="fg">
+      <label>Bill / Payment Photo (Camera or Gallery)</label>
+      <div class="photo-picker">
+        <button type="button" class="btn btn-p btn-sm" onclick="triggerCam('tx')">📷 Take Photo</button>
+        <button type="button" class="btn btn-o btn-sm" onclick="triggerGal('tx')">🖼️ Choose Gallery</button>
+      </div>
+      <input id="txCam" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoPick('tx', this)">
+      <input id="txPhoto" type="file" accept="image/*" style="display:none;" onchange="handlePhotoPick('tx', this)">
+      <div class="photo-preview-wrap" id="txPrevWrap">
+        <img id="txPrevImg" src="" alt="Preview">
+        <div style="flex:1;font-size:11.5px;font-weight:700;color:var(--success);">✅ Photo Ready</div>
+        <button type="button" class="btn btn-d btn-xs" onclick="clearPickedPhoto('tx')">Remove</button>
+      </div>
+    </div>
     <div class="g2">
       <button type="button" class="btn btn-o" onclick="closeM('txModal')">Cancel</button>
       <button type="button" class="btn btn-p" onclick="saveTx()">Save Entry</button>
@@ -775,6 +853,55 @@ function zoom(src){ if(!src) return; $('zoomImg').src=src; $('zoomBox').classLis
 function daysAgo(d){ if(!d) return 999; const t=new Date(d+'T00:00:00').getTime(); return isNaN(t)?999:Math.max(0,Math.floor((Date.now()-t)/86400000)); }
 function fyOf(d){ if(!d||d.length<7) return '2026-27'; const [y,m]=d.split('-').map(Number); const sy=m>=4?y:y-1; return `${sy}-${String((sy+1)%100).padStart(2,'0')}`; }
 
+
+const pendingPhotos = { m: null, c: null, o: null, tx: null };
+
+function setPhotoPreview(prefix, dataUrl) {
+  const wrap = $(prefix + 'PrevWrap');
+  const img = $(prefix + 'PrevImg');
+  if (!wrap || !img) return;
+  if (dataUrl) {
+    img.src = dataUrl;
+    wrap.classList.add('show');
+  } else {
+    img.src = '';
+    wrap.classList.remove('show');
+  }
+}
+
+function resetPhotoPicker(prefix, existingUrl) {
+  pendingPhotos[prefix] = undefined;
+  if ($(prefix + 'Cam')) $(prefix + 'Cam').value = '';
+  if ($(prefix + 'Photo')) $(prefix + 'Photo').value = '';
+  setPhotoPreview(prefix, existingUrl || '');
+}
+
+function triggerCam(prefix) {
+  const el = $(prefix + 'Cam');
+  if (el) { el.value = ''; el.click(); }
+}
+
+function triggerGal(prefix) {
+  const el = $(prefix + 'Photo');
+  if (el) { el.value = ''; el.click(); }
+}
+
+async function handlePhotoPick(prefix, inputEl) {
+  const dataUrl = await readImg(inputEl);
+  if (dataUrl) {
+    pendingPhotos[prefix] = dataUrl;
+    setPhotoPreview(prefix, dataUrl);
+    toast('Photo captured!');
+  }
+}
+
+function clearPickedPhoto(prefix) {
+  pendingPhotos[prefix] = '';
+  if ($(prefix + 'Cam')) $(prefix + 'Cam').value = '';
+  if ($(prefix + 'Photo')) $(prefix + 'Photo').value = '';
+  setPhotoPreview(prefix, '');
+}
+
 function readImg(inp){
   return new Promise(res=>{
     const f = inp.files && inp.files[0]; if(!f) return res('');
@@ -862,13 +989,14 @@ function openMModal(id){
   $('mTitle').textContent = m?'Edit Mattress':'Add Mattress'; $('mId').value=m?m.id:''; $('mName').value=m?m.name:'';
   $('mL').value=m?m.length:72; $('mW').value=m?m.width:60; $('mT').value=m?m.thickness:6; $('mQualIn').value=m?m.quality:'Orthopedic';
   $('mPcs').value=m?m.pieces:4; $('mBuy').value=m?(m.buyPrice||''):''; $('mSrc').value=m?(m.source||''):''; $('mLoc').value=m?(m.location||'shop'):'shop';
-  $('mPhoto').value=''; $('mDelBtn').style.display=m?'block':'none'; openM('mModal');
+  resetPhotoPicker('m', m?m.photo:''); $('mDelBtn').style.display=m?'block':'none'; openM('mModal');
 }
 async function saveM(){
   const name=$('mName').value.trim(); if(!name) return toast('Enter name');
-  const photo=await readImg($('mPhoto')), id=$('mId').value, ex=id?state.mattresses.find(x=>x.id===id):null;
+  const id=$('mId').value, ex=id?state.mattresses.find(x=>x.id===id):null;
+  const finalPhoto = pendingPhotos.m !== undefined ? pendingPhotos.m : (ex?ex.photo:'');
   makeSnap();
-  const item={ id:id||'m_'+Date.now(), name, length:+$('mL').value||72, width:+$('mW').value||60, thickness:+$('mT').value||6, quality:$('mQualIn').value, pieces:Math.max(0,+$('mPcs').value||0), buyPrice:+$('mBuy').value||0, source:$('mSrc').value.trim(), sortDate:ex?ex.sortDate:new Date().toISOString().slice(0,10), soldCount:ex?ex.soldCount:0, lastSoldDate:ex?ex.lastSoldDate:'', location:$('mLoc').value, photo:photo||(ex?ex.photo:'') };
+  const item={ id:id||'m_'+Date.now(), name, length:+$('mL').value||72, width:+$('mW').value||60, thickness:+$('mT').value||6, quality:$('mQualIn').value, pieces:Math.max(0,+$('mPcs').value||0), buyPrice:+$('mBuy').value||0, source:$('mSrc').value.trim(), sortDate:ex?ex.sortDate:new Date().toISOString().slice(0,10), soldCount:ex?ex.soldCount:0, lastSoldDate:ex?ex.lastSoldDate:'', location:$('mLoc').value, photo:finalPhoto };
   if(ex) state.mattresses[state.mattresses.indexOf(ex)]=item; else state.mattresses.unshift(item);
   closeM('mModal'); saveS('Mattress saved',true);
 }
@@ -927,13 +1055,14 @@ function openCModal(id){
   const c=id?state.curtains.find(x=>x.id===id):null;
   $('cTitle').textContent=c?'Edit Curtain':'Add Curtain'; $('cId').value=c?c.id:''; $('cName').value=c?c.name:''; $('cColor').value=c?(c.color||''):'';
   $('c7').value=c?c.p7:8; $('c9').value=c?c.p9:6; $('cBuy').value=c?(c.buyPrice||''):''; $('cSrc').value=c?(c.source||''):''; $('cLoc').value=c?(c.location||'shop'):'shop';
-  $('cPhoto').value=''; $('cDelBtn').style.display=c?'block':'none'; openM('cModal');
+  resetPhotoPicker('c', c?c.photo:''); $('cDelBtn').style.display=c?'block':'none'; openM('cModal');
 }
 async function saveC(){
   const name=$('cName').value.trim(); if(!name) return toast('Enter name');
-  const photo=await readImg($('cPhoto')), id=$('cId').value, ex=id?state.curtains.find(x=>x.id===id):null;
+  const id=$('cId').value, ex=id?state.curtains.find(x=>x.id===id):null;
+  const finalPhoto = pendingPhotos.c !== undefined ? pendingPhotos.c : (ex?ex.photo:'');
   makeSnap();
-  const item={ id:id||'c_'+Date.now(), name, color:$('cColor').value.trim(), p7:Math.max(0,+$('c7').value||0), p9:Math.max(0,+$('c9').value||0), buyPrice:+$('cBuy').value||0, source:$('cSrc').value.trim(), sortDate:ex?ex.sortDate:new Date().toISOString().slice(0,10), soldCount:ex?ex.soldCount:0, lastSoldDate:ex?ex.lastSoldDate:'', location:$('cLoc').value, photo:photo||(ex?ex.photo:'') };
+  const item={ id:id||'c_'+Date.now(), name, color:$('cColor').value.trim(), p7:Math.max(0,+$('c7').value||0), p9:Math.max(0,+$('c9').value||0), buyPrice:+$('cBuy').value||0, source:$('cSrc').value.trim(), sortDate:ex?ex.sortDate:new Date().toISOString().slice(0,10), soldCount:ex?ex.soldCount:0, lastSoldDate:ex?ex.lastSoldDate:'', location:$('cLoc').value, photo:finalPhoto };
   if(ex) state.curtains[state.curtains.indexOf(ex)]=item; else state.curtains.unshift(item);
   closeM('cModal'); saveS('Curtain saved',true);
 }
@@ -982,13 +1111,14 @@ function openOModal(id){
   const o=id?state.other.find(x=>x.id===id):null;
   $('oTitle').textContent=o?'Edit Item':'Add Item'; $('oId').value=o?o.id:''; $('oCat').value=o?o.category:'Blanket'; $('oSize').value=o?o.size:'Double Bed';
   $('oName').value=o?o.name:''; $('oPrice').value=o?(o.price||''):''; $('oPcs').value=o?o.pieces:5; $('oSrc').value=o?(o.source||''):''; $('oLoc').value=o?(o.location||'shop'):'shop';
-  $('oPhoto').value=''; $('oDelBtn').style.display=o?'block':'none'; openM('oModal');
+  resetPhotoPicker('o', o?o.photo:''); $('oDelBtn').style.display=o?'block':'none'; openM('oModal');
 }
 async function saveO(){
   const name=$('oName').value.trim(); if(!name) return toast('Enter name');
-  const photo=await readImg($('oPhoto')), id=$('oId').value, ex=id?state.other.find(x=>x.id===id):null;
+  const id=$('oId').value, ex=id?state.other.find(x=>x.id===id):null;
+  const finalPhoto = pendingPhotos.o !== undefined ? pendingPhotos.o : (ex?ex.photo:'');
   makeSnap();
-  const item={ id:id||'o_'+Date.now(), category:$('oCat').value, size:$('oSize').value, name, price:+$('oPrice').value||0, pieces:Math.max(0,+$('oPcs').value||0), source:$('oSrc').value.trim(), sortDate:ex?ex.sortDate:new Date().toISOString().slice(0,10), soldCount:ex?ex.soldCount:0, lastSoldDate:ex?ex.lastSoldDate:'', location:$('oLoc').value, photo:photo||(ex?ex.photo:'') };
+  const item={ id:id||'o_'+Date.now(), category:$('oCat').value, size:$('oSize').value, name, price:+$('oPrice').value||0, pieces:Math.max(0,+$('oPcs').value||0), source:$('oSrc').value.trim(), sortDate:ex?ex.sortDate:new Date().toISOString().slice(0,10), soldCount:ex?ex.soldCount:0, lastSoldDate:ex?ex.lastSoldDate:'', location:$('oLoc').value, photo:finalPhoto };
   if(ex) state.other[state.other.indexOf(ex)]=item; else state.other.unshift(item);
   closeM('oModal'); saveS('Item saved',true);
 }
@@ -1210,7 +1340,7 @@ function openTx(pId, t, editId, bId, sugAmt){
   $('txAmt').value = tx ? tx.amount : (sugAmt||'');
   $('txDate').value = tx ? tx.date : new Date().toISOString().slice(0,10);
   $('txNote').value = tx ? (tx.note||'') : '';
-  $('txPhoto').value = '';
+  resetPhotoPicker('tx', tx?tx.photo:'');
 
   const linkWrap = $('txLinkWrap'), linkSel = $('txLinkSel');
   if(effType==='payment' && p){
@@ -1227,7 +1357,6 @@ function openTx(pId, t, editId, bId, sugAmt){
 }
 async function saveTx(){
   const amt = +$('txAmt').value; if(!amt || amt<=0) return toast('Enter valid amount');
-  const photo = await readImg($('txPhoto'));
   const p = state.parties.find(x=>x.id===$('txPId').value); if(!p) return;
   const editId = $('txEditId').value, effType = $('txType').value;
   const chosenBill = effType==='payment' ? ($('txLinkSel').value || $('txBillId').value) : '';
@@ -1235,10 +1364,12 @@ async function saveTx(){
   if(editId){
     const idx = (p.txs||[]).findIndex(x=>x.id===editId);
     if(idx!==-1){
-      p.txs[idx] = { ...p.txs[idx], amount:amt, date:$('txDate').value, note:$('txNote').value.trim(), billId:chosenBill, photo:photo||p.txs[idx].photo||'' };
+      const finalPhoto = pendingPhotos.tx !== undefined ? pendingPhotos.tx : (p.txs[idx].photo || '');
+      p.txs[idx] = { ...p.txs[idx], amount:amt, date:$('txDate').value, note:$('txNote').value.trim(), billId:chosenBill, photo:finalPhoto };
     }
   } else {
-    p.txs.push({id:'t_'+Date.now(),type:effType,amount:amt,date:$('txDate').value,note:$('txNote').value.trim(),billId:chosenBill,photo});
+    const finalPhoto = pendingPhotos.tx || '';
+    p.txs.push({id:'t_'+Date.now(),type:effType,amount:amt,date:$('txDate').value,note:$('txNote').value.trim(),billId:chosenBill,photo:finalPhoto});
   }
   fy = fyOf($('txDate').value); closeM('txModal'); saveS(editId?'Entry updated':'Entry saved',true);
 }
