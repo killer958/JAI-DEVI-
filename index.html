@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Jai Devi Handloom">
-<title>Jai Devi Handloom v4.2 - Stock & FY Ledger Pro</title>
+<title>Jai Devi Handloom v4.3 - Stock, Tutorial & FY Ledger Pro</title>
 <script>
 (function(){
   try {
@@ -690,6 +690,61 @@
   .detail-kv small { display: block; color: var(--muted); font-size: 10px; font-weight: 700; }
   .detail-kv strong { font-size: 13px; color: var(--primary); }
 
+
+  .tut-progress {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 12px;
+  }
+  .tut-dot {
+    flex: 1;
+    height: 6px;
+    border-radius: 999px;
+    background: #e2e8f0;
+    transition: background 0.2s;
+  }
+  .tut-dot.active { background: var(--primary); }
+  .tut-dot.done { background: var(--success); }
+  .tut-card {
+    background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .tut-step-tag {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .tut-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 0 0 6px;
+  }
+  .tut-desc {
+    font-size: 13px;
+    color: #1e293b;
+    line-height: 1.5;
+    margin: 0 0 10px;
+  }
+  .tut-tips {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12px;
+    color: #334155;
+  }
+  .tut-tips li { margin-bottom: 5px; }
+  .tut-tips li:last-child { margin-bottom: 0; }
+
 </style>
 </head>
 <body>
@@ -698,9 +753,10 @@
   <div class="header-top">
     <div class="brand">
       <h1>Jai Devi Handloom</h1>
-      <p>v4.2 • Stock, Smart Insights & FY Ledger • Kanpur</p>
+      <p>v4.3 • Stock, Tutorial, Insights & FY Ledger • Kanpur</p>
     </div>
     <div class="header-actions">
+      <button class="icon-btn" style="background:#f59e0b;border-color:#fde68a;color:#0f172a;" onclick="openTutorialModal(0)" title="Step-by-Step App Guide">❓ Guide</button>
       <button class="icon-btn drive-btn" onclick="oneTapGoogleDriveBackup()" title="One-Tap Backup to Google Drive">☁️ Drive Backup</button>
       <button class="icon-btn" onclick="openTotalStockModal()" title="Unified Total Stock">📊 Stock</button>
       <button class="icon-btn" onclick="switchTab('alerts')" title="Low-Stock Alerts">
@@ -1058,6 +1114,7 @@
       <button class="btn btn-success btn-block" onclick="oneTapGoogleDriveBackup()">☁️ One-Tap Backup to Google Drive</button>
       <button class="btn btn-primary btn-block" onclick="downloadBackupFile()">⬇️ Download .JSON Backup File</button>
       <button class="btn btn-outline btn-block" onclick="copyBackupText()">📋 Copy Backup Code to Clipboard</button>
+      <button class="btn btn-warning btn-sm btn-block" onclick="closeModal('backupModal');openTutorialModal(0);">🎓 Open Step-by-Step App Tutorial</button>
       <button class="btn btn-outline btn-sm btn-block" onclick="closeModal('backupModal');openAuditModal();">📋 View Stock Activity Log</button>
     </div>
 
@@ -1406,6 +1463,33 @@
     <div class="grid-2" style="margin-top:12px;">
       <button class="btn btn-outline" onclick="closeModal('fyRecapModal')">Close</button>
       <button class="btn btn-primary" onclick="downloadFyRecapPDF()">📄 Download PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- INTERACTIVE STEP-BY-STEP TUTORIAL MODAL -->
+<div class="modal-backdrop" id="tutorialModal" style="z-index:72;">
+  <div class="modal" style="max-width:480px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <h3 style="margin:0;">🎓 Jai Devi Handloom — App Guide</h3>
+      <button class="btn btn-outline btn-xs" onclick="finishTutorial()">Skip ✕</button>
+    </div>
+
+    <div class="tut-progress" id="tutProgressBar"></div>
+
+    <div class="tut-card" id="tutContentBox"></div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <button class="btn btn-outline btn-sm" id="tutPrevBtn" onclick="stepTutorial(-1)">← Back</button>
+      <button class="btn btn-godown btn-sm" id="tutTryBtn">👀 Open This Tab</button>
+      <button class="btn btn-primary btn-sm" id="tutNextBtn" onclick="stepTutorial(1)">Next →</button>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);border-top:1px dashed var(--border);padding-top:8px;">
+      <label style="display:flex;align-items:center;gap:5px;cursor:pointer;">
+        <input type="checkbox" id="tutDontShowAgain" style="width:auto;" onchange="toggleTutorialAutoShow(this.checked)"> Do not auto-open on startup
+      </label>
+      <span id="tutCounterLbl">1 / 7</span>
     </div>
   </div>
 </div>
@@ -2212,8 +2296,14 @@ function adjMattress(id, delta) {
 }
 
 function toggleCustomMattressInputs() {
-  document.getElementById('mCustomSize').style.display = document.getElementById('mSize').value === 'Custom' ? 'block' : 'none';
-  document.getElementById('mCustomThick').style.display = document.getElementById('mThick').value === 'Custom' ? 'block' : 'none';
+  const mSize = document.getElementById('mSize');
+  const mThick = document.getElementById('mThick');
+  if (mSize && document.getElementById('mCustomSize')) {
+    document.getElementById('mCustomSize').style.display = mSize.value === 'Custom' ? 'block' : 'none';
+  }
+  if (mThick && document.getElementById('mCustomThick')) {
+    document.getElementById('mCustomThick').style.display = mThick.value === 'Custom' ? 'block' : 'none';
+  }
 }
 
 function openMattressModal(id) {
@@ -3601,6 +3691,161 @@ function downloadFyRecapPDF() {
   downloadBlobFile(blob, `FY_${selectedFY}_Recap.pdf`, 'FY Recap PDF downloaded!');
 }
 
+
+/* INTERACTIVE STEP-BY-STEP TUTORIAL */
+const TUTORIAL_STEPS = [
+  {
+    tag: 'Step 1 of 7 • Welcome',
+    title: '🏪 Shop & Godown Ek Hi App Mein',
+    desc: 'Yeh app aapki Jai Devi Handloom shop ke poore stock, dump/MVP analysis, aur Financial Year party ledger ko bina internet ke bhi phone par chalati hai.',
+    tips: [
+      '<strong>Shop / Godown Switch:</strong> Har section mein upar <em>Shop</em> aur <em>Godown</em> tab se alag-alag stock dekhein aur ek tap mein maal transfer karein.',
+      '<strong>📊 Stock Bar:</strong> Upar wali bar par tap karke poore shop + godown ka total stock ek hi table mein dekhein.',
+      '<strong>Undo Button:</strong> Galti se <em>-1 Sold</em> ya <em>Delete</em> dab jaye to neeche aane wale <strong>Undo</strong> button se turant wapas laayein.'
+    ],
+    tab: 'mattresses',
+    tabLabel: '🛏️ Mattresses Dekhein'
+  },
+  {
+    tag: 'Step 2 of 7 • Mattresses (Gadde)',
+    title: '📐 Length × Width × Thickness Sorting',
+    desc: 'Ab gadde King/Queen ke bajay seedhe <strong>Length × Width × Thickness (in)</strong> ke hisaab se sort hote hain.',
+    tips: [
+      '<strong>L×W×T Sort:</strong> Sorter dropdown se <em>Small → Large</em> ya <em>Large → Small</em> chunein.',
+      '<strong>Sort Date:</strong> Har gadde par entry/sort date (📅) dikhti hai taaki purana maal pehchana ja sake.',
+      '<strong>-1 Sold / +1 Add:</strong> Customer ko bechte hi <em>-1 Sold</em> dabayein—stock kam hoga aur MVP/sales tracking bhi update hogi.'
+    ],
+    tab: 'mattresses',
+    tabLabel: '🛏️ Mattresses Kholein'
+  },
+  {
+    tag: 'Step 3 of 7 • Curtains (Parde)',
+    title: '🎨 Color Filter & Bulk Demand Matcher',
+    desc: 'Customer ko ek hi design mein 7-foot aur 9-foot ke parde chahiye hon ya kisi khaas rang ke, dono ek second mein milenge.',
+    tips: [
+      '<strong>Color Filter & Sort:</strong> <em>All Colors</em> dropdown ya search box mein Maroon, Gold, Beige aadi likh kar chhantein.',
+      '<strong>Bulk Matcher:</strong> <em>Req 7ft</em> aur <em>Req 9ft</em> mein quantity daalte hi matching designs upar aa jayenge aur <em>⚡ Sell Bulk Order</em> button dikhega.'
+    ],
+    tab: 'curtains',
+    tabLabel: '🪟 Curtains Kholein'
+  },
+  {
+    tag: 'Step 4 of 7 • Blankets & Other Items',
+    title: '🧣 Blanket, Bedsheet, Pillow & Covers',
+    desc: 'Blankets+ tab mein kambal, bedsheet, dohar, takiye aur rugs ko variety, size aur price ke hisaab se manage karein.',
+    tips: [
+      '<strong>Price & Size Sort:</strong> Customer ke budget ke hisaab se <em>Price: Low to High</em> ya <em>Double / King Size</em> filter lagayein.',
+      '<strong>WhatsApp List:</strong> Har section mein <em>📤 WhatsApp</em> button se available stock ki list customer ko seedhe bhej sakte hain.'
+    ],
+    tab: 'other',
+    tabLabel: '🧣 Blankets+ Kholein'
+  },
+  {
+    tag: 'Step 5 of 7 • Item Detail Page',
+    title: '📄 Har Item Ka Apna Detail Page',
+    desc: 'Har item card par <strong>Page</strong> button dabane par uska poora record khulta hai.',
+    tips: [
+      '<strong>Buy Price & Source (Optional):</strong> Item page ya Edit mein kharid rate (₹) aur supplier ka naam save rakhein.',
+      '<strong>Sales & Idle Days:</strong> Yahin dikhega ki item kitne din se nahi bika aur ab tak kitne piece bik chuke hain.'
+    ],
+    tab: 'mattresses',
+    tabLabel: '📄 Item Page Try Karein'
+  },
+  {
+    tag: 'Step 6 of 7 • Alerts, Dump, MVP & Suggestions',
+    title: '🔔 Dump (Red), MVP (Fast) & Smart Suggestions',
+    desc: 'Alerts tab aapka smart shop assistant hai jo batata hai kaunsa maal atak gaya hai aur kaunsa tez bik raha hai.',
+    tips: [
+      '<strong>🔴 Dump Stock:</strong> Jo maal zyada din (jaise 45 din) se nahi bika, woh Red mein dikhega.',
+      '<strong>⚡ MVP Stock:</strong> Sabse tez bikne wale items MVP badge ke saath dikhenge.',
+      '<strong>💡 Suggestions & Weekly Report:</strong> Neeche app khud batayegi kya restock (Add) karna hai aur kya clearance (Remove) karna hai.'
+    ],
+    tab: 'alerts',
+    tabLabel: '🔔 Alerts & Insights Kholein'
+  },
+  {
+    tag: 'Step 7 of 7 • FY Ledger, PDF & Drive Backup',
+    title: '📒 Party Hisaab, Red/Yellow Bills & Google Drive',
+    desc: 'Ledger tab mein 1 April se 31 March tak har Financial Year ka alag hisaab aur backup surakshit rehta hai.',
+    tips: [
+      '<strong>🔴 Red & 🟡 Yellow Bills:</strong> Unpaid bills Red aur Partially Paid bills Yellow mein dikhte hain; <em>📋 Pending Bills</em> tab mein sab ek jagah milenge.',
+      '<strong>📄 PDF & FY Recap:</strong> Kisi bhi party ka statement PDF mein share karein, aur 15 March se <em>📅 FY Recap</em> report dekhein.',
+      '<strong>☁️ Drive Backup:</strong> Upar hare <em>☁️ Drive Backup</em> button se apna poora data aur bill photos Google Drive par save rakhein.'
+    ],
+    tab: 'ledger',
+    tabLabel: '📒 Ledger Kholein'
+  }
+];
+
+let currentTutStep = 0;
+
+function openTutorialModal(stepIdx) {
+  currentTutStep = typeof stepIdx === 'number' ? stepIdx : 0;
+  const chk = document.getElementById('tutDontShowAgain');
+  if (chk) chk.checked = !!(state.meta && state.meta.tutorialSeen);
+  renderTutorialStep();
+  document.getElementById('tutorialModal').classList.add('open');
+}
+
+function renderTutorialStep() {
+  const total = TUTORIAL_STEPS.length;
+  if (currentTutStep < 0) currentTutStep = 0;
+  if (currentTutStep >= total) currentTutStep = total - 1;
+  const step = TUTORIAL_STEPS[currentTutStep];
+
+  document.getElementById('tutProgressBar').innerHTML = TUTORIAL_STEPS.map((_, idx) => {
+    const cls = idx < currentTutStep ? 'done' : (idx === currentTutStep ? 'active' : '');
+    return `<div class="tut-dot ${cls}" onclick="currentTutStep=${idx};renderTutorialStep();"></div>`;
+  }).join('');
+
+  document.getElementById('tutContentBox').innerHTML = `
+    <span class="tut-step-tag">${esc(step.tag)}</span>
+    <div class="tut-title">${esc(step.title)}</div>
+    <p class="tut-desc">${step.desc}</p>
+    <ul class="tut-tips" style="margin:0;padding-left:18px;">
+      ${step.tips.map(t => `<li>${t}</li>`).join('')}
+    </ul>
+  `;
+
+  document.getElementById('tutPrevBtn').style.visibility = currentTutStep === 0 ? 'hidden' : 'visible';
+  const nextBtn = document.getElementById('tutNextBtn');
+  if (currentTutStep === total - 1) {
+    nextBtn.textContent = '✅ Finish';
+    nextBtn.onclick = finishTutorial;
+  } else {
+    nextBtn.textContent = 'Next →';
+    nextBtn.onclick = function() { stepTutorial(1); };
+  }
+
+  const tryBtn = document.getElementById('tutTryBtn');
+  tryBtn.textContent = step.tabLabel;
+  tryBtn.onclick = function() {
+    closeModal('tutorialModal');
+    switchTab(step.tab);
+  };
+
+  document.getElementById('tutCounterLbl').textContent = `${currentTutStep + 1} / ${total}`;
+}
+
+function stepTutorial(delta) {
+  currentTutStep += delta;
+  renderTutorialStep();
+}
+
+function toggleTutorialAutoShow(checked) {
+  state.meta = state.meta || {};
+  state.meta.tutorialSeen = checked;
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function finishTutorial() {
+  state.meta = state.meta || {};
+  state.meta.tutorialSeen = true;
+  safeSetItem(STORAGE_KEY, JSON.stringify(state));
+  closeModal('tutorialModal');
+  showToast('Tutorial completed! Tap ❓ Guide anytime to reopen.', false);
+}
+
 function renderAll() {
   updateStorageHealth();
   renderTotalStockStrip();
@@ -3612,6 +3857,7 @@ function renderAll() {
 }
 
 renderAll();
+if (!state.meta || !state.meta.tutorialSeen) { setTimeout(function(){ openTutorialModal(0); }, 350); }
 </script>
 </body>
 </html>
